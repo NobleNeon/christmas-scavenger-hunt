@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#121417" />
+    <meta
+      name="description"
+      content="An interactive, mobile-first Christmas scavenger hunt."
+    />
+    <title>Christmas Scavenger Hunt</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23121417'/%3E%3Cpath d='M16 4l3.1 8.1 8.6.5-6.7 5.5 2.2 8.4L16 21.7 8.8 26.5 11 18.1 4.3 12.6l8.6-.5z' fill='%23e5b95c'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Celebratory confetti overlay (drawn on completion) -->
+    <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+    <!-- Sticky progress header (shown on Stages 1–4 and Final) -->
+    <header id="progress-header" class="progress-header" hidden>
+      <div class="progress-header__inner">
+        <div class="progress-header__meta">
+          <span id="progress-label" class="progress-label">1 / 4</span>
+          <span id="progress-stage-name" class="progress-stage-name">QR Puzzle</span>
+          <span id="elapsed-timer" class="elapsed-timer" aria-label="Elapsed time">00:00</span>
+        </div>
+        <div
+          class="progress-track"
+          role="progressbar"
+          aria-valuemin="0"
+          aria-valuemax="4"
+          aria-valuenow="1"
+          aria-label="Scavenger hunt progress"
+        >
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="app-shell">
+      <!-- Intro Screen -->
+      <section id="view-intro" class="screen screen--intro" aria-labelledby="intro-title">
+        <div class="card card--intro">
+          <div class="intro-emblem" aria-hidden="true">
+            <svg viewBox="0 0 48 48" width="44" height="44" fill="none">
+              <path
+                d="M24 5L27.9 15.2L38.8 15.8L30.3 22.8L33.1 33.4L24 27.3L14.9 33.4L17.7 22.8L9.2 15.8L20.1 15.2L24 5Z"
+                stroke="#e5b95c"
+                stroke-width="2"
+                stroke-linejoin="round"
+                fill="rgba(229, 185, 92, 0.14)"
+              />
+              <circle cx="24" cy="40" r="2.2" fill="#c93b43" />
+              <circle cx="16" cy="39" r="1.6" fill="#2e6f40" />
+              <circle cx="32" cy="39" r="1.6" fill="#2e6f40" />
+            </svg>
+          </div>
+          <h1 id="intro-title" class="intro-title">Christmas Scavenger Hunt</h1>
+          <p id="intro-subtitle" class="intro-subtitle"></p>
+          <p id="intro-note" class="intro-note"></p>
+
+          <ul class="intro-meta" aria-label="What to expect">
+            <li class="intro-meta__item">
+              <span class="meta-dot meta-dot--gold" aria-hidden="true"></span>
+              <span>4 stages</span>
+            </li>
+            <li class="intro-meta__item">
+              <span class="meta-dot meta-dot--green" aria-hidden="true"></span>
+              <span>30–60 min</span>
+            </li>
+            <li class="intro-meta__item">
+              <span class="meta-dot meta-dot--red" aria-hidden="true"></span>
+              <span>Auto-saved</span>
+            </li>
+          </ul>
+
+          <button id="start-button" type="button" class="btn btn--primary btn--full">
+            Start Hunt
+          </button>
+        </div>
+      </section>
+
+      <!-- Active Stage Screen (rendered dynamically for Stages 1–4) -->
+      <section id="view-stage" class="screen screen--stage" hidden aria-live="polite">
+        <article id="stage-card" class="card card--stage">
+          <div class="stage-heading">
+            <span id="stage-eyebrow" class="stage-eyebrow">Stage 1 of 4</span>
+            <h1 id="stage-title" class="stage-title"></h1>
+          </div>
+
+          <p id="stage-clue" class="stage-clue"></p>
+
+          <!-- Media / interactive clue slot populated per stage -->
+          <div id="stage-media" class="stage-media" hidden></div>
+
+          <!-- Passcode entry form -->
+          <form id="passcode-form" class="passcode-form" novalidate>
+            <label id="passcode-label" for="passcode-input" class="input-label">
+              Passcode
+            </label>
+            <div class="input-group">
+              <input
+                id="passcode-input"
+                type="text"
+                class="text-input"
+                autocomplete="off"
+                autocapitalize="characters"
+                spellcheck="false"
+                enterkeyhint="done"
+                placeholder="Enter passcode"
+              />
+              <button id="submit-button" type="submit" class="btn btn--primary">
+                Unlock
+              </button>
+            </div>
+            <p id="feedback-message" class="feedback-message" role="alert" aria-live="assertive"></p>
+          </form>
+
+          <!-- Progressive hints -->
+          <div id="hint-section" class="hint-section" hidden>
+            <div class="hint-header">
+              <button
+                id="hint-toggle-button"
+                type="button"
+                class="btn btn--ghost btn--hint"
+                aria-expanded="false"
+                aria-controls="hint-drawer"
+              >
+                Need a Hint?
+              </button>
+              <span id="hint-count-label" class="hint-count-label"></span>
+            </div>
+
+            <!-- Inline confirmation prompt so he doesn't reveal a hint by accident -->
+            <div id="hint-confirm" class="hint-confirm" hidden>
+              <p id="hint-confirm-text" class="hint-confirm__text">
+                Reveal the next hint? It'll be counted on your final screen.
+              </p>
+              <div class="hint-confirm__actions">
+                <button id="hint-confirm-yes" type="button" class="btn btn--secondary btn--small">
+                  Show Hint
+                </button>
+                <button id="hint-confirm-no" type="button" class="btn btn--ghost btn--small">
+                  Cancel
+                </button>
+              </div>
+            </div>
+
+            <div id="hint-drawer" class="hint-drawer" hidden>
+              <ol id="hint-list" class="hint-list"></ol>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Final Screen -->
+      <section id="view-final" class="screen screen--final" hidden aria-labelledby="final-heading">
+        <div class="card card--final">
+          <div class="final-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <h1 id="final-heading" class="final-heading">Merry Christmas!</h1>
+          <p id="final-subheading" class="final-subheading">You solved every clue.</p>
+
+          <div class="stats-row" aria-label="Completion summary">
+            <div class="stat-tile">
+              <span class="stat-label">Total Time</span>
+              <span id="final-time" class="stat-value">00:00</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-label">Hints Used</span>
+              <span id="final-hints" class="stat-value">0</span>
+            </div>
+          </div>
+
+          <div class="reveal-card">
+            <span id="reveal-label" class="reveal-label">Final Gift Location</span>
+            <h2 id="reveal-title" class="reveal-title"></h2>
+            <p id="reveal-details" class="reveal-details"></p>
+            <div id="reveal-photo-wrap" class="reveal-photo-wrap" hidden>
+              <img id="reveal-photo" class="reveal-photo" src="" alt="" />
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span id="footer-text" class="footer-text">Made for Christmas Day</span>
+      <button id="reset-link" type="button" class="footer-reset">Reset</button>
+    </footer>
+
+    <!-- Lightbox modal for tappable/zoomable Maps image -->
+    <div
+      id="lightbox-modal"
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Zoomed image viewer"
+      hidden
+    >
+      <div class="modal__backdrop" data-close-lightbox></div>
+      <div class="modal__content modal__content--image">
+        <div class="lightbox-toolbar">
+          <span class="lightbox-hint">Tap image to zoom</span>
+          <button
+            id="lightbox-close"
+            type="button"
+            class="icon-button"
+            aria-label="Close image viewer"
+            data-close-lightbox
+          >
+            &times;
+          </button>
+        </div>
+        <div id="lightbox-scroll" class="lightbox-scroll">
+          <img id="lightbox-image" class="lightbox-image" src="" alt="" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirmation modal for resetting progress -->
+    <div
+      id="reset-modal"
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="reset-modal-title"
+      hidden
+    >
+      <div class="modal__backdrop" data-close-reset></div>
+      <div class="modal__content modal__content--dialog">
+        <h2 id="reset-modal-title" class="dialog-title">Reset progress?</h2>
+        <p class="dialog-body">
+          This clears your unlocked stages, revealed hints, and timer so you can start over from the beginning.
+        </p>
+        <div class="dialog-actions">
+          <button id="reset-cancel" type="button" class="btn btn--ghost" data-close-reset>
+            Cancel
+          </button>
+          <button id="reset-confirm" type="button" class="btn btn--danger">
+            Reset Hunt
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

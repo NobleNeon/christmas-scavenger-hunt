@@ -1,0 +1,822 @@
+/**
+ * Christmas Scavenger Hunt — App Logic
+ * Reads all content from HUNT_CONFIG (defined in config.js).
+ */
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "christmas_scavenger_hunt_state_v1";
+  const config = typeof HUNT_CONFIG !== "undefined" ? HUNT_CONFIG : null;
+
+  if (!config || !Array.isArray(config.stages) || config.stages.length === 0) {
+    console.error("HUNT_CONFIG is missing or invalid in config.js.");
+    return;
+  }
+
+  const TOTAL_STAGES = config.stages.length;
+
+  // DOM References
+  const el = {
+    progressHeader: document.getElementById("progress-header"),
+    progressLabel: document.getElementById("progress-label"),
+    progressStageName: document.getElementById("progress-stage-name"),
+    progressTrack: document.querySelector(".progress-track"),
+    progressFill: document.getElementById("progress-fill"),
+    elapsedTimer: document.getElementById("elapsed-timer"),
+
+    viewIntro: document.getElementById("view-intro"),
+    introTitle: document.getElementById("intro-title"),
+    introSubtitle: document.getElementById("intro-subtitle"),
+    introNote: document.getElementById("intro-note"),
+    startButton: document.getElementById("start-button"),
+
+    viewStage: document.getElementById("view-stage"),
+    stageCard: document.getElementById("stage-card"),
+    stageEyebrow: document.getElementById("stage-eyebrow"),
+    stageTitle: document.getElementById("stage-title"),
+    stageClue: document.getElementById("stage-clue"),
+    stageMedia: document.getElementById("stage-media"),
+
+    passcodeForm: document.getElementById("passcode-form"),
+    passcodeLabel: document.getElementById("passcode-label"),
+    passcodeInput: document.getElementById("passcode-input"),
+    inputGroup: document.querySelector(".input-group"),
+    submitButton: document.getElementById("submit-button"),
+    feedbackMessage: document.getElementById("feedback-message"),
+
+    hintSection: document.getElementById("hint-section"),
+    hintToggleButton: document.getElementById("hint-toggle-button"),
+    hintCountLabel: document.getElementById("hint-count-label"),
+    hintConfirm: document.getElementById("hint-confirm"),
+    hintConfirmText: document.getElementById("hint-confirm-text"),
+    hintConfirmYes: document.getElementById("hint-confirm-yes"),
+    hintConfirmNo: document.getElementById("hint-confirm-no"),
+    hintDrawer: document.getElementById("hint-drawer"),
+    hintList: document.getElementById("hint-list"),
+
+    viewFinal: document.getElementById("view-final"),
+    finalHeading: document.getElementById("final-heading"),
+    finalSubheading: document.getElementById("final-subheading"),
+    finalTime: document.getElementById("final-time"),
+    finalHints: document.getElementById("final-hints"),
+    revealLabel: document.getElementById("reveal-label"),
+    revealTitle: document.getElementById("reveal-title"),
+    revealDetails: document.getElementById("reveal-details"),
+    revealPhotoWrap: document.getElementById("reveal-photo-wrap"),
+    revealPhoto: document.getElementById("reveal-photo"),
+
+    footerText: document.getElementById("footer-text"),
+    resetLink: document.getElementById("reset-link"),
+
+    lightboxModal: document.getElementById("lightbox-modal"),
+    lightboxImage: document.getElementById("lightbox-image"),
+    lightboxScroll: document.getElementById("lightbox-scroll"),
+
+    resetModal: document.getElementById("reset-modal"),
+    resetConfirm: document.getElementById("reset-confirm"),
+
+    confettiCanvas: document.getElementById("confetti-canvas")
+  };
+
+  let state = loadState();
+  let timerIntervalId = null;
+  let wrongAttemptIndex = 0;
+  let isTransitioning = false;
+  let confettiAnimationId = null;
+
+  // ---------------------------------------------------------------------------
+  // State Persistence
+  // ---------------------------------------------------------------------------
+  function defaultState() {
+    return {
+      // 0 = Intro, 1..TOTAL_STAGES = Active Stage, TOTAL_STAGES + 1 = Final
+      currentStage: 0,
+      // Map of stageId -> number of hints revealed for that stage
+      hintsRevealed: {},
+      startTime: null,
+      completedTime: null
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      return {
+        currentStage:
+          typeof parsed.currentStage === "number" &&
+          parsed.currentStage >= 0 &&
+          parsed.currentStage <= TOTAL_STAGES + 1
+            ? parsed.currentStage
+            : 0,
+        hintsRevealed:
+          parsed.hintsRevealed && typeof parsed.hintsRevealed === "object"
+            ? parsed.hintsRevealed
+            : {},
+        startTime: typeof parsed.startTime === "number" ? parsed.startTime : null,
+        completedTime:
+          typeof parsed.completedTime === "number" ? parsed.completedTime : null
+      };
+    } catch {
+      return defaultState();
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // Ignore storage quota or private browsing errors
+    }
+  }
+
+  function getTotalHintsUsed() {
+    return Object.values(state.hintsRevealed).reduce((sum, count) => {
+      return sum + (Number.isFinite(count) ? count : 0);
+    }, 0);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Helpers
+  // ---------------------------------------------------------------------------
+  function normalizeAnswer(value) {
+    return String(value || "").trim().toLowerCase();
+  }
+
+  function decodeBase64(encoded) {
+    try {
+      const binary = atob(String(encoded).trim());
+      const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+      return new TextDecoder().decode(bytes);
+    } catch {
+      try {
+        return atob(String(encoded).trim());
+      } catch {
+        return "";
+      }
+    }
+  }
+
+  function isPasscodeValid(stage, rawInput) {
+    const normalizedInput = normalizeAnswer(rawInput);
+    if (!normalizedInput) return false;
+    const accepted = Array.isArray(stage.passcodes) ? stage.passcodes : [];
+    return accepted.some((encoded) => {
+      const decoded = decodeBase64(encoded);
+      return normalizeAnswer(decoded) === normalizedInput;
+    });
+  }
+
+  function formatDuration(ms) {
+    const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    const pad = (n) => String(n).padStart(2, "0");
+    return hours > 0
+      ? `${hours}:${pad(minutes)}:${pad(seconds)}`
+      : `${pad(minutes)}:${pad(seconds)}`;
+  }
+
+  function createEl(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Timer
+  // ---------------------------------------------------------------------------
+  function updateTimerDisplay() {
+    if (!state.startTime) {
+      el.elapsedTimer.textContent = "00:00";
+      return;
+    }
+    const end = state.completedTime || Date.now();
+    el.elapsedTimer.textContent = formatDuration(end - state.startTime);
+  }
+
+  function startTimerTicking() {
+    stopTimerTicking();
+    updateTimerDisplay();
+    if (state.startTime && !state.completedTime) {
+      timerIntervalId = window.setInterval(updateTimerDisplay, 1000);
+    }
+  }
+
+  function stopTimerTicking() {
+    if (timerIntervalId !== null) {
+      window.clearInterval(timerIntervalId);
+      timerIntervalId = null;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Rendering
+  // ---------------------------------------------------------------------------
+  function applyGlobalCopy() {
+    document.title = config.title || "Christmas Scavenger Hunt";
+    el.introTitle.textContent = config.title || "Christmas Scavenger Hunt";
+    el.introSubtitle.textContent = config.subtitle || "";
+    el.introNote.textContent = config.introNote || "";
+    el.startButton.textContent = config.startButtonText || "Start";
+    el.footerText.textContent = config.footerText || "";
+  }
+
+  function updateProgressHeader() {
+    const isIntro = state.currentStage === 0;
+    const isFinal = state.currentStage > TOTAL_STAGES;
+
+    el.progressHeader.hidden = isIntro;
+    if (isIntro) return;
+
+    if (isFinal) {
+      el.progressLabel.textContent = `${TOTAL_STAGES} / ${TOTAL_STAGES}`;
+      el.progressStageName.textContent = "Complete";
+      el.progressFill.style.width = "100%";
+      el.progressTrack.setAttribute("aria-valuenow", String(TOTAL_STAGES));
+    } else {
+      const stage = config.stages[state.currentStage - 1];
+      const pct = Math.round((state.currentStage / TOTAL_STAGES) * 100);
+      el.progressLabel.textContent = `${state.currentStage} / ${TOTAL_STAGES}`;
+      el.progressStageName.textContent = stage.shortLabel || stage.title;
+      el.progressFill.style.width = `${pct}%`;
+      el.progressTrack.setAttribute("aria-valuenow", String(state.currentStage));
+    }
+    updateTimerDisplay();
+  }
+
+  function renderView() {
+    updateProgressHeader();
+
+    el.viewIntro.hidden = state.currentStage !== 0;
+    el.viewStage.hidden =
+      state.currentStage < 1 || state.currentStage > TOTAL_STAGES;
+    el.viewFinal.hidden = state.currentStage <= TOTAL_STAGES;
+
+    if (state.currentStage >= 1 && state.currentStage <= TOTAL_STAGES) {
+      renderStage(config.stages[state.currentStage - 1]);
+      startTimerTicking();
+    } else if (state.currentStage > TOTAL_STAGES) {
+      stopTimerTicking();
+      renderFinal();
+    } else {
+      stopTimerTicking();
+    }
+  }
+
+  function renderStage(stage) {
+    el.stageCard.classList.remove("is-unlocking");
+    // Re-trigger subtle entrance animation
+    el.viewStage.style.animation = "none";
+    void el.viewStage.offsetWidth;
+    el.viewStage.style.animation = "";
+
+    el.stageEyebrow.textContent = `Stage ${stage.id} of ${TOTAL_STAGES}`;
+    el.stageTitle.textContent = stage.title;
+    el.stageClue.textContent = stage.clue;
+
+    renderStageMedia(stage);
+
+    el.passcodeLabel.textContent = stage.inputLabel || "Passcode";
+    el.passcodeInput.placeholder = stage.inputPlaceholder || "Enter passcode";
+    el.passcodeInput.value = "";
+    el.passcodeInput.classList.remove("is-error", "is-success");
+    el.submitButton.textContent =
+      stage.id === TOTAL_STAGES ? "Finish" : "Unlock";
+    el.feedbackMessage.textContent = "";
+    el.feedbackMessage.className = "feedback-message";
+    wrongAttemptIndex = 0;
+
+    renderHints(stage);
+  }
+
+  function renderStageMedia(stage) {
+    el.stageMedia.innerHTML = "";
+    el.stageMedia.hidden = false;
+
+    if (stage.type === "qr") {
+      const box = createEl("div", "qr-visual");
+      const iconWrap = createEl("div", "qr-visual__icon");
+      iconWrap.innerHTML = `
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          <path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h.01"></path>
+        </svg>
+      `;
+      const text = createEl(
+        "p",
+        "qr-visual__text",
+        "Once the pieces fit together, point your phone camera at the QR code to get your passcode."
+      );
+      box.append(iconWrap, text);
+      el.stageMedia.appendChild(box);
+      return;
+    }
+
+    if (stage.type === "spotify") {
+      if (stage.spotifyEmbedUrl) {
+        const frameWrap = createEl("div", "media-frame media-frame--spotify");
+        const iframe = document.createElement("iframe");
+        iframe.src = stage.spotifyEmbedUrl;
+        iframe.title = "Spotify Playlist Clue";
+        iframe.loading = "lazy";
+        iframe.allow =
+          "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+        frameWrap.appendChild(iframe);
+        el.stageMedia.appendChild(frameWrap);
+      }
+      if (stage.spotifyUrl) {
+        const link = createEl(
+          "a",
+          "btn btn--secondary btn--media",
+          "Open in Spotify"
+        );
+        link.href = stage.spotifyUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        el.stageMedia.appendChild(link);
+      }
+      return;
+    }
+
+    if (stage.type === "maps") {
+      const imagePath = stage.mapsImagePath || "";
+      const imageAlt = stage.mapsImageAlt || "Street View clue screenshot";
+
+      const renderPlaceholder = () => {
+        const placeholder = createEl("div", "maps-placeholder");
+        const icon = createEl("div", "maps-placeholder__icon");
+        icon.innerHTML = `
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+        `;
+        const title = createEl(
+          "p",
+          "maps-placeholder__title",
+          "Street View image goes here"
+        );
+        const text = createEl("p", "maps-placeholder__text");
+        text.innerHTML = `Upload your screenshot to <code>${escapeHtml(
+          imagePath || "assets/maps-clue.jpg"
+        )}</code> and it will appear here automatically.`;
+        placeholder.append(icon, title, text);
+        return placeholder;
+      };
+
+      if (imagePath) {
+        const trigger = createEl("button", "maps-trigger");
+        trigger.type = "button";
+        trigger.setAttribute("aria-label", "Tap to zoom Street View screenshot");
+
+        const img = document.createElement("img");
+        img.className = "maps-image";
+        img.src = imagePath;
+        img.alt = imageAlt;
+
+        const badge = createEl("span", "maps-zoom-badge", "Tap to zoom");
+
+        img.addEventListener("error", () => {
+          trigger.replaceWith(renderPlaceholder());
+        });
+
+        trigger.addEventListener("click", () => openLightbox(imagePath, imageAlt));
+        trigger.append(img, badge);
+        el.stageMedia.appendChild(trigger);
+      } else {
+        el.stageMedia.appendChild(renderPlaceholder());
+      }
+
+      if (stage.mapsUrl) {
+        const link = createEl(
+          "a",
+          "btn btn--secondary btn--media",
+          "Open in Google Maps"
+        );
+        link.href = stage.mapsUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        el.stageMedia.appendChild(link);
+      }
+      return;
+    }
+
+    if (stage.type === "youtube") {
+      if (stage.youtubeEmbedUrl) {
+        const frameWrap = createEl("div", "media-frame media-frame--youtube");
+        const iframe = document.createElement("iframe");
+        iframe.src = stage.youtubeEmbedUrl;
+        iframe.title = "YouTube Playlist Clue";
+        iframe.loading = "lazy";
+        iframe.allow =
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+        iframe.allowFullscreen = true;
+        frameWrap.appendChild(iframe);
+        el.stageMedia.appendChild(frameWrap);
+      }
+
+      if (Array.isArray(stage.youtubeLinks) && stage.youtubeLinks.length > 0) {
+        const list = createEl("ul", "link-list");
+        stage.youtubeLinks.forEach((item) => {
+          if (!item || !item.url) return;
+          const li = createEl("li", "link-list__item");
+          const a = document.createElement("a");
+          a.href = item.url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.append(
+            createEl("span", "", item.label || item.url),
+            createEl("span", "link-list__arrow", "↗")
+          );
+          li.appendChild(a);
+          list.appendChild(li);
+        });
+        el.stageMedia.appendChild(list);
+      }
+
+      if (stage.youtubeUrl) {
+        const link = createEl(
+          "a",
+          "btn btn--secondary btn--media",
+          "Open in YouTube"
+        );
+        link.href = stage.youtubeUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        el.stageMedia.appendChild(link);
+      }
+      return;
+    }
+
+    el.stageMedia.hidden = true;
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, (ch) => {
+      switch (ch) {
+        case "&":
+          return "&amp;";
+        case "<":
+          return "&lt;";
+        case ">":
+          return "&gt;";
+        case '"':
+          return "&quot;";
+        case "'":
+          return "&#39;";
+        default:
+          return ch;
+      }
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Progressive Hints
+  // ---------------------------------------------------------------------------
+  function renderHints(stage) {
+    const hints = Array.isArray(stage.hints) ? stage.hints : [];
+    el.hintConfirm.hidden = true;
+
+    if (hints.length === 0) {
+      el.hintSection.hidden = true;
+      return;
+    }
+
+    el.hintSection.hidden = false;
+    const revealedCount = Math.min(
+      hints.length,
+      state.hintsRevealed[stage.id] || 0
+    );
+
+    el.hintList.innerHTML = "";
+    for (let i = 0; i < revealedCount; i += 1) {
+      el.hintList.appendChild(createEl("li", "", hints[i]));
+    }
+
+    el.hintDrawer.hidden = revealedCount === 0;
+    el.hintCountLabel.textContent = `${revealedCount} / ${hints.length} revealed`;
+
+    if (revealedCount >= hints.length) {
+      el.hintToggleButton.textContent = "All Hints Revealed";
+      el.hintToggleButton.disabled = true;
+      el.hintToggleButton.setAttribute("aria-expanded", "true");
+    } else if (revealedCount > 0) {
+      el.hintToggleButton.textContent = "Show Another Hint";
+      el.hintToggleButton.disabled = false;
+      el.hintToggleButton.setAttribute("aria-expanded", "true");
+    } else {
+      el.hintToggleButton.textContent = "Need a Hint?";
+      el.hintToggleButton.disabled = false;
+      el.hintToggleButton.setAttribute("aria-expanded", "false");
+    }
+  }
+
+  function handleHintToggleClick() {
+    const stage = config.stages[state.currentStage - 1];
+    if (!stage || !Array.isArray(stage.hints)) return;
+
+    const revealedCount = state.hintsRevealed[stage.id] || 0;
+    if (revealedCount >= stage.hints.length) return;
+
+    const isOpening = el.hintConfirm.hidden;
+    el.hintConfirmText.textContent =
+      revealedCount === 0
+        ? "Reveal Hint 1? It'll be counted on your final screen."
+        : `Reveal Hint ${revealedCount + 1}? It'll be counted on your final screen.`;
+    el.hintConfirm.hidden = !isOpening;
+  }
+
+  function revealNextHint() {
+    const stage = config.stages[state.currentStage - 1];
+    if (!stage || !Array.isArray(stage.hints)) return;
+
+    const current = state.hintsRevealed[stage.id] || 0;
+    if (current < stage.hints.length) {
+      state.hintsRevealed[stage.id] = current + 1;
+      saveState();
+    }
+    renderHints(stage);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Final Screen
+  // ---------------------------------------------------------------------------
+  function renderFinal() {
+    const reveal = config.finalReveal || {};
+    el.finalHeading.textContent = reveal.heading || "Merry Christmas!";
+    el.finalSubheading.textContent =
+      reveal.subheading || "You solved every clue.";
+    el.revealLabel.textContent = reveal.locationLabel || "Final Gift Location";
+    el.revealTitle.textContent = reveal.locationTitle || "";
+    el.revealDetails.textContent = reveal.locationDetails || "";
+
+    const totalMs =
+      state.startTime && state.completedTime
+        ? state.completedTime - state.startTime
+        : 0;
+    el.finalTime.textContent = formatDuration(totalMs);
+    el.finalHints.textContent = String(getTotalHintsUsed());
+
+    if (reveal.imagePath) {
+      el.revealPhotoWrap.hidden = false;
+      el.revealPhoto.src = reveal.imagePath;
+      el.revealPhoto.alt = reveal.imageAlt || "Final gift hiding spot";
+      el.revealPhoto.onerror = () => {
+        el.revealPhotoWrap.hidden = true;
+      };
+    } else {
+      el.revealPhotoWrap.hidden = true;
+    }
+
+    launchConfetti();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Form Submission & Animations
+  // ---------------------------------------------------------------------------
+  function handlePasscodeSubmit(event) {
+    event.preventDefault();
+    if (isTransitioning) return;
+
+    const stage = config.stages[state.currentStage - 1];
+    if (!stage) return;
+
+    const value = el.passcodeInput.value;
+    if (!value.trim()) {
+      triggerWrongAnswer("Enter a passcode first.");
+      return;
+    }
+
+    if (isPasscodeValid(stage, value)) {
+      isTransitioning = true;
+      el.passcodeInput.classList.remove("is-error");
+      el.passcodeInput.classList.add("is-success");
+      el.feedbackMessage.textContent =
+        stage.id === TOTAL_STAGES ? "Unlocked! Revealing your gift..." : "Unlocked!";
+      el.feedbackMessage.className = "feedback-message is-success";
+      el.stageCard.classList.add("is-unlocking");
+      el.passcodeInput.blur();
+
+      window.setTimeout(() => {
+        if (stage.id === TOTAL_STAGES) {
+          state.completedTime = Date.now();
+          state.currentStage = TOTAL_STAGES + 1;
+        } else {
+          state.currentStage += 1;
+        }
+        saveState();
+        isTransitioning = false;
+        renderView();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }, 480);
+    } else {
+      const messages =
+        Array.isArray(config.wrongAnswerMessages) &&
+        config.wrongAnswerMessages.length > 0
+          ? config.wrongAnswerMessages
+          : ["Nope, try again."];
+      const msg = messages[wrongAttemptIndex % messages.length];
+      wrongAttemptIndex += 1;
+      triggerWrongAnswer(msg);
+    }
+  }
+
+  function triggerWrongAnswer(message) {
+    el.passcodeInput.classList.remove("is-success");
+    el.passcodeInput.classList.add("is-error");
+    el.feedbackMessage.textContent = message;
+    el.feedbackMessage.className = "feedback-message is-error";
+
+    el.inputGroup.classList.remove("is-shaking");
+    void el.inputGroup.offsetWidth;
+    el.inputGroup.classList.add("is-shaking");
+    el.passcodeInput.focus();
+    el.passcodeInput.select();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Modals (Lightbox & Reset)
+  // ---------------------------------------------------------------------------
+  function openLightbox(src, alt) {
+    el.lightboxImage.src = src;
+    el.lightboxImage.alt = alt;
+    el.lightboxImage.classList.remove("is-zoomed");
+    el.lightboxScroll.scrollTop = 0;
+    el.lightboxScroll.scrollLeft = 0;
+    el.lightboxModal.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeLightbox() {
+    el.lightboxModal.hidden = true;
+    document.body.style.overflow = "";
+  }
+
+  function openResetModal() {
+    el.resetModal.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeResetModal() {
+    el.resetModal.hidden = true;
+    document.body.style.overflow = "";
+  }
+
+  function resetHunt() {
+    stopConfetti();
+    stopTimerTicking();
+    state = defaultState();
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // ignore
+    }
+    closeResetModal();
+    renderView();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Lightweight Festive Confetti (zero external dependencies)
+  // ---------------------------------------------------------------------------
+  function stopConfetti() {
+    if (confettiAnimationId !== null) {
+      cancelAnimationFrame(confettiAnimationId);
+      confettiAnimationId = null;
+    }
+    const ctx = el.confettiCanvas.getContext("2d");
+    if (ctx) {
+      ctx.clearRect(0, 0, el.confettiCanvas.width, el.confettiCanvas.height);
+    }
+  }
+
+  function launchConfetti() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    stopConfetti();
+
+    const canvas = el.confettiCanvas;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const resize = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    };
+    resize();
+
+    const colors = ["#c93b43", "#2e6f40", "#e5b95c", "#f2f4f7", "#48995e"];
+    const pieces = Array.from({ length: 110 }, (_, i) => ({
+      x: Math.random() * canvas.width,
+      y: -20 - Math.random() * canvas.height * 0.45,
+      w: 6 + Math.random() * 6,
+      h: 4 + Math.random() * 5,
+      color: colors[i % colors.length],
+      vx: (Math.random() - 0.5) * 3.2,
+      vy: 2.2 + Math.random() * 3.6,
+      rot: Math.random() * Math.PI * 2,
+      vRot: (Math.random() - 0.5) * 0.16,
+      opacity: 1
+    }));
+
+    const start = performance.now();
+    const duration = 4600;
+
+    function frame(now) {
+      const elapsed = now - start;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      let alive = 0;
+      for (const p of pieces) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.04;
+        p.vx *= 0.992;
+        p.rot += p.vRot;
+
+        if (elapsed > duration * 0.6) {
+          p.opacity = Math.max(0, 1 - (elapsed - duration * 0.6) / (duration * 0.4));
+        }
+
+        if (p.opacity > 0 && p.y < canvas.height + 30) {
+          alive += 1;
+          ctx.save();
+          ctx.globalAlpha = p.opacity;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+      }
+
+      if (alive > 0 && elapsed < duration + 400) {
+        confettiAnimationId = requestAnimationFrame(frame);
+      } else {
+        stopConfetti();
+      }
+    }
+
+    confettiAnimationId = requestAnimationFrame(frame);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Event Listeners
+  // ---------------------------------------------------------------------------
+  el.startButton.addEventListener("click", () => {
+    state.currentStage = 1;
+    state.startTime = Date.now();
+    state.completedTime = null;
+    saveState();
+    renderView();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  el.passcodeForm.addEventListener("submit", handlePasscodeSubmit);
+  el.passcodeInput.addEventListener("input", () => {
+    el.passcodeInput.classList.remove("is-error");
+    if (el.feedbackMessage.classList.contains("is-error")) {
+      el.feedbackMessage.textContent = "";
+      el.feedbackMessage.className = "feedback-message";
+    }
+  });
+
+  el.hintToggleButton.addEventListener("click", handleHintToggleClick);
+  el.hintConfirmYes.addEventListener("click", revealNextHint);
+  el.hintConfirmNo.addEventListener("click", () => {
+    el.hintConfirm.hidden = true;
+  });
+
+  el.resetLink.addEventListener("click", openResetModal);
+  el.resetConfirm.addEventListener("click", resetHunt);
+
+  document.querySelectorAll("[data-close-reset]").forEach((node) => {
+    node.addEventListener("click", closeResetModal);
+  });
+
+  document.querySelectorAll("[data-close-lightbox]").forEach((node) => {
+    node.addEventListener("click", closeLightbox);
+  });
+
+  el.lightboxImage.addEventListener("click", () => {
+    el.lightboxImage.classList.toggle("is-zoomed");
+  });
+
+  window.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      if (!el.lightboxModal.hidden) closeLightbox();
+      if (!el.resetModal.hidden) closeResetModal();
+    }
+  });
+
+  // ---------------------------------------------------------------------------
+  // Boot
+  // ---------------------------------------------------------------------------
+  applyGlobalCopy();
+  renderView();
+})();
