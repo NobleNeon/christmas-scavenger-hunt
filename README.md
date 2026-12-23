@@ -18,7 +18,11 @@ Replace these in `config.js` before sharing the link:
 
 | Stage | Demo Answer | Base64 Value |
 | --- | --- | --- |
-| 1 — QR Code Jigsaw | `HOLLY` | `SE9MTFk=` |
+| 1 — Piece 1 (mini-password) | `MUG` | `TVVH` |
+| 1 — Piece 2 (mini-password) | `COAT` | `Q09BVA==` |
+| 1 — Piece 3 (mini-password) | `BOOK` | `Qk9PSw==` |
+| 1 — Piece 4 (mini-password) | `LAMP` | `TEFNUA==` |
+| 1 — Final QR Code | `HOLLY` | `SE9MTFk=` |
 | 2 — Spotify Playlist | `NOEL` | `Tk9FTA==` |
 | 3 — Google Maps | `PINE` | `UElORQ==` |
 | 4 — YouTube Playlist | `SLEIGH` | `U0xFSUdI` |
@@ -33,6 +37,7 @@ Open `config.js` and update:
 
 1. **Title & Intro Copy** — `title`, `subtitle`, `introNote`, `startButtonText`, and `footerText`.
 2. **Clues & Hints** — For each stage (`1` to `4`), edit `title`, `clue`, and the `hints` array (add 1 or more progressive hints).
+   - **Stage 1 Clue Chain (`pieces`):** Each piece has its own `clue`, Base64 `passcodes` (mini-password found with that piece), and optional `hints`. Entering the right mini-password unlocks the next piece's clue. Add or remove entries in `pieces` as needed — once all pieces are found, the player enters the final QR code passcode to unlock Stage 2.
 3. **Passcodes (Base64 encoded)** — Encode your real answers so they aren't sitting in plain text in the source:
    - **Browser Console (F12):**
      ```js

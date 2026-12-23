@@ -18,10 +18,14 @@
  *     [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("my answer"))
  *
  * Demo passcodes currently set below (replace these before sharing!):
- *   Stage 1: "HOLLY"   -> SE9MTFk=
- *   Stage 2: "NOEL"    -> Tk9FTA==
- *   Stage 3: "PINE"    -> UElORQ==
- *   Stage 4: "SLEIGH"  -> U0xFSUdI
+ *   Stage 1 Piece 1: "MUG"   -> TVVH
+ *   Stage 1 Piece 2: "COAT"  -> Q09BVA==
+ *   Stage 1 Piece 3: "BOOK"  -> Qk9PSw==
+ *   Stage 1 Piece 4: "LAMP"  -> TEFNUA==
+ *   Stage 1 Final:   "HOLLY" -> SE9MTFk=
+ *   Stage 2:         "NOEL"  -> Tk9FTA==
+ *   Stage 3:         "PINE"  -> UElORQ==
+ *   Stage 4:         "SLEIGH"-> U0xFSUdI
  */
 
 const HUNT_CONFIG = {
@@ -50,15 +54,70 @@ const HUNT_CONFIG = {
       type: "qr",
       title: "QR Code Jigsaw",
       shortLabel: "QR Puzzle",
-      clue: "Pieces of a QR code are hidden around the house. Track them down, assemble the puzzle on a flat surface, and scan it with your camera to uncover the first passcode.",
+      clue: "All pieces found! Put the QR code puzzle together on a flat surface, scan it with your phone camera, and enter the passcode below to unlock Stage 2.",
       inputLabel: "Passcode from the QR code",
-      inputPlaceholder: "Enter passcode",
-      // Base64-encoded accepted answers (case-insensitive, trimmed)
+      inputPlaceholder: "Enter QR passcode",
+      // Optional clue chain: each piece reveals a mini-password to unlock the next clue.
+      // Add or remove pieces as needed, or set pieces: [] to skip straight to the QR passcode.
+      pieces: [
+        {
+          id: 1,
+          label: "Piece 1",
+          clue: "Start where your mornings begin — check near the mugs or the coffee maker for the first QR piece and its mini-password.",
+          inputLabel: "Mini-password from Piece 1",
+          inputPlaceholder: "Enter mini-password",
+          // Demo: "MUG"
+          passcodes: ["TVVH"],
+          hints: [
+            "Open the cabinet right above the kettle or coffee maker.",
+            "Look behind the mug you use most often."
+          ]
+        },
+        {
+          id: 2,
+          label: "Piece 2",
+          clue: "Nice find. Next piece: look where everyone drops their jackets, scarves, or keys on the way in.",
+          inputLabel: "Mini-password from Piece 2",
+          inputPlaceholder: "Enter mini-password",
+          // Demo: "COAT"
+          passcodes: ["Q09BVA=="],
+          hints: [
+            "Check near the front entryway closet or coat hooks.",
+            "Try peeking inside a winter coat pocket or behind the hooks."
+          ]
+        },
+        {
+          id: 3,
+          label: "Piece 3",
+          clue: "Two down! Your next piece is tucked somewhere quiet, surrounded by pages and spines.",
+          inputLabel: "Mini-password from Piece 3",
+          inputPlaceholder: "Enter mini-password",
+          // Demo: "BOOK"
+          passcodes: ["Qk9PSw=="],
+          hints: [
+            "Head over to the bookshelf or nightstand stack.",
+            "Check between the larger hardcovers on the middle shelf."
+          ]
+        },
+        {
+          id: 4,
+          label: "Piece 4",
+          clue: "Last piece! Look close to the softest light in the living room — right near a lamp or side table.",
+          inputLabel: "Mini-password from Piece 4",
+          inputPlaceholder: "Enter mini-password",
+          // Demo: "LAMP"
+          passcodes: ["TEFNUA=="],
+          hints: [
+            "Check underneath the lamp base or inside the side-table drawer."
+          ]
+        }
+      ],
+      // Base64-encoded accepted answers for the assembled QR code (case-insensitive, trimmed)
       // Demo: "HOLLY"
       passcodes: ["SE9MTFk="],
       hints: [
-        "There are pieces tucked near places where coats, mugs, or blankets hang out.",
-        "Lay the pieces on a light, flat surface with no glare so your camera reads the QR code cleanly."
+        "Lay the pieces on a light, flat surface with no glare so your camera reads the QR code cleanly.",
+        "If your camera won't scan right away, step back slightly and line up the three corner squares."
       ]
     },
     {

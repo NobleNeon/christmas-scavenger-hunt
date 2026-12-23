@@ -500,6 +500,127 @@ body {
   line-height: 1.45;
 }
 
+.qr-visual--complete {
+  background: rgba(46, 111, 64, 0.14);
+  border-color: rgba(62, 143, 84, 0.4);
+}
+
+.qr-visual--complete .qr-visual__icon {
+  background: rgba(46, 111, 64, 0.28);
+  color: #6bc282;
+}
+
+/* Clue Chain / Piece Stepper (Stage 1) */
+.piece-tracker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.piece-tracker__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.piece-tracker__count {
+  color: var(--accent-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.piece-pills {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
+  gap: 6px;
+}
+
+.piece-pill {
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.piece-pill.is-active {
+  border-color: rgba(229, 185, 92, 0.55);
+  background: rgba(229, 185, 92, 0.12);
+  color: var(--accent-gold);
+}
+
+.piece-pill.is-done {
+  border-color: rgba(62, 143, 84, 0.5);
+  background: rgba(46, 111, 64, 0.2);
+  color: #6bc282;
+}
+
+.found-pieces-details {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  padding: 8px 12px;
+}
+
+.found-pieces-summary {
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  user-select: none;
+}
+
+.found-pieces-summary::-webkit-details-marker {
+  display: none;
+}
+
+.found-pieces-summary::after {
+  content: "+";
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.found-pieces-details[open] .found-pieces-summary::after {
+  content: "−";
+}
+
+.found-pieces-list {
+  margin: 10px 0 2px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.found-pieces-list li {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  line-height: 1.45;
+}
+
+.found-pieces-list strong {
+  color: #6bc282;
+  font-weight: 600;
+}
+
 /* Forms & Inputs */
 .passcode-form {
   display: flex;

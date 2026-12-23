@@ -91,7 +91,9 @@
     return {
       // 0 = Intro, 1..TOTAL_STAGES = Active Stage, TOTAL_STAGES + 1 = Final
       currentStage: 0,
-      // Map of stageId -> number of hints revealed for that stage
+      // Map of stageId -> number of chained pieces unlocked (e.g. Stage 1 QR pieces)
+      stagePieces: {},
+      // Map of hintKey (e.g. "1" or "1:p0") -> number of hints revealed
       hintsRevealed: {},
       startTime: null,
       completedTime: null
@@ -110,6 +112,10 @@
           parsed.currentStage <= TOTAL_STAGES + 1
             ? parsed.currentStage
             : 0,
+        stagePieces:
+          parsed.stagePieces && typeof parsed.stagePieces === "object"
+            ? parsed.stagePieces
+            : {},
         hintsRevealed:
           parsed.hintsRevealed && typeof parsed.hintsRevealed === "object"
             ? parsed.hintsRevealed
@@ -129,6 +135,40 @@
     } catch {
       // Ignore storage quota or private browsing errors
     }
+  }
+
+  function getStageStep(stage) {
+    const pieces = Array.isArray(stage.pieces) ? stage.pieces : [];
+    const totalPieces = pieces.length;
+    if (totalPieces === 0) {
+      return {
+        isPiece: false,
+        unlockedCount: 0,
+        totalPieces: 0,
+        piece: null,
+        hintKey: String(stage.id)
+      };
+    }
+    const unlockedCount = Math.min(
+      totalPieces,
+      Math.max(0, Number(state.stagePieces[stage.id]) || 0)
+    );
+    if (unlockedCount < totalPieces) {
+      return {
+        isPiece: true,
+        unlockedCount,
+        totalPieces,
+        piece: pieces[unlockedCount],
+        hintKey: `${stage.id}:p${unlockedCount}`
+      };
+    }
+    return {
+      isPiece: false,
+      unlockedCount,
+      totalPieces,
+      piece: null,
+      hintKey: String(stage.id)
+    };
   }
 
   function getTotalHintsUsed() {
@@ -268,36 +308,128 @@
   }
 
   function renderStage(stage) {
+    const step = getStageStep(stage);
+
     el.stageCard.classList.remove("is-unlocking");
     // Re-trigger subtle entrance animation
     el.viewStage.style.animation = "none";
     void el.viewStage.offsetWidth;
     el.viewStage.style.animation = "";
 
-    el.stageEyebrow.textContent = `Stage ${stage.id} of ${TOTAL_STAGES}`;
+    el.stageEyebrow.textContent = step.isPiece
+      ? `Stage ${stage.id} of ${TOTAL_STAGES} · Piece ${step.unlockedCount + 1} of ${step.totalPieces}`
+      : `Stage ${stage.id} of ${TOTAL_STAGES}`;
     el.stageTitle.textContent = stage.title;
-    el.stageClue.textContent = stage.clue;
+    el.stageClue.textContent = step.isPiece ? step.piece.clue : stage.clue;
 
-    renderStageMedia(stage);
+    renderStageMedia(stage, step);
 
-    el.passcodeLabel.textContent = stage.inputLabel || "Passcode";
-    el.passcodeInput.placeholder = stage.inputPlaceholder || "Enter passcode";
+    if (step.isPiece) {
+      const pieceLabel = step.piece.label || `Piece ${step.unlockedCount + 1}`;
+      el.passcodeLabel.textContent =
+        step.piece.inputLabel || `Mini-password from ${pieceLabel}`;
+      el.passcodeInput.placeholder =
+        step.piece.inputPlaceholder || "Enter mini-password";
+      el.submitButton.textContent =
+        step.unlockedCount + 1 === step.totalPieces
+          ? "Got Last Piece"
+          : "Next Clue";
+    } else {
+      el.passcodeLabel.textContent = stage.inputLabel || "Passcode";
+      el.passcodeInput.placeholder = stage.inputPlaceholder || "Enter passcode";
+      el.submitButton.textContent =
+        stage.id === TOTAL_STAGES ? "Finish" : "Unlock";
+    }
+
     el.passcodeInput.value = "";
     el.passcodeInput.classList.remove("is-error", "is-success");
-    el.submitButton.textContent =
-      stage.id === TOTAL_STAGES ? "Finish" : "Unlock";
     el.feedbackMessage.textContent = "";
     el.feedbackMessage.className = "feedback-message";
     wrongAttemptIndex = 0;
 
-    renderHints(stage);
+    renderHints(stage, step);
   }
 
-  function renderStageMedia(stage) {
+  function renderStageMedia(stage, step) {
     el.stageMedia.innerHTML = "";
     el.stageMedia.hidden = false;
 
     if (stage.type === "qr") {
+      if (step && step.totalPieces > 0) {
+        const tracker = createEl("div", "piece-tracker");
+        const header = createEl("div", "piece-tracker__header");
+        header.append(
+          createEl("span", "", "QR pieces found"),
+          createEl(
+            "span",
+            "piece-tracker__count",
+            `${step.unlockedCount} / ${step.totalPieces}`
+          )
+        );
+
+        const pills = createEl("div", "piece-pills");
+        stage.pieces.forEach((p, idx) => {
+          const pill = createEl("div", "piece-pill");
+          if (idx < step.unlockedCount) {
+            pill.classList.add("is-done");
+            pill.textContent = `✓ ${idx + 1}`;
+            pill.setAttribute("aria-label", `${p.label || `Piece ${idx + 1}`} found`);
+          } else if (step.isPiece && idx === step.unlockedCount) {
+            pill.classList.add("is-active");
+            pill.textContent = `${idx + 1}`;
+            pill.setAttribute("aria-label", `${p.label || `Piece ${idx + 1}`} current`);
+          } else {
+            pill.textContent = `${idx + 1}`;
+            pill.setAttribute("aria-label", `${p.label || `Piece ${idx + 1}`} locked`);
+          }
+          pills.appendChild(pill);
+        });
+
+        tracker.append(header, pills);
+
+        if (step.unlockedCount > 0) {
+          const details = createEl("details", "found-pieces-details");
+          const summary = createEl(
+            "summary",
+            "found-pieces-summary",
+            `View found clues (${step.unlockedCount})`
+          );
+          const list = createEl("ul", "found-pieces-list");
+          for (let i = 0; i < step.unlockedCount; i += 1) {
+            const p = stage.pieces[i];
+            const li = document.createElement("li");
+            const strong = createEl("strong", "", `✓ ${p.label || `Piece ${i + 1}`}: `);
+            li.append(strong, document.createTextNode(p.clue));
+            list.appendChild(li);
+          }
+          details.append(summary, list);
+          tracker.appendChild(details);
+        }
+
+        el.stageMedia.appendChild(tracker);
+
+        if (!step.isPiece) {
+          const box = createEl("div", "qr-visual qr-visual--complete");
+          const iconWrap = createEl("div", "qr-visual__icon");
+          iconWrap.innerHTML = `
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+              <path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h.01"></path>
+            </svg>
+          `;
+          const text = createEl(
+            "p",
+            "qr-visual__text",
+            "Assemble all pieces on a flat surface and scan the QR code with your camera to get the Stage 1 passcode."
+          );
+          box.append(iconWrap, text);
+          el.stageMedia.appendChild(box);
+        }
+        return;
+      }
+
       const box = createEl("div", "qr-visual");
       const iconWrap = createEl("div", "qr-visual__icon");
       iconWrap.innerHTML = `
@@ -479,8 +611,11 @@
   // ---------------------------------------------------------------------------
   // Progressive Hints
   // ---------------------------------------------------------------------------
-  function renderHints(stage) {
-    const hints = Array.isArray(stage.hints) ? stage.hints : [];
+  function renderHints(stage, stepArg) {
+    const step = stepArg || getStageStep(stage);
+    const target = step.isPiece ? step.piece : stage;
+    const hints = Array.isArray(target.hints) ? target.hints : [];
+    const hintKey = step.hintKey;
     el.hintConfirm.hidden = true;
 
     if (hints.length === 0) {
@@ -491,7 +626,7 @@
     el.hintSection.hidden = false;
     const revealedCount = Math.min(
       hints.length,
-      state.hintsRevealed[stage.id] || 0
+      state.hintsRevealed[hintKey] || 0
     );
 
     el.hintList.innerHTML = "";
@@ -519,10 +654,13 @@
 
   function handleHintToggleClick() {
     const stage = config.stages[state.currentStage - 1];
-    if (!stage || !Array.isArray(stage.hints)) return;
+    if (!stage) return;
+    const step = getStageStep(stage);
+    const target = step.isPiece ? step.piece : stage;
+    if (!Array.isArray(target.hints)) return;
 
-    const revealedCount = state.hintsRevealed[stage.id] || 0;
-    if (revealedCount >= stage.hints.length) return;
+    const revealedCount = state.hintsRevealed[step.hintKey] || 0;
+    if (revealedCount >= target.hints.length) return;
 
     const isOpening = el.hintConfirm.hidden;
     el.hintConfirmText.textContent =
@@ -534,14 +672,17 @@
 
   function revealNextHint() {
     const stage = config.stages[state.currentStage - 1];
-    if (!stage || !Array.isArray(stage.hints)) return;
+    if (!stage) return;
+    const step = getStageStep(stage);
+    const target = step.isPiece ? step.piece : stage;
+    if (!Array.isArray(target.hints)) return;
 
-    const current = state.hintsRevealed[stage.id] || 0;
-    if (current < stage.hints.length) {
-      state.hintsRevealed[stage.id] = current + 1;
+    const current = state.hintsRevealed[step.hintKey] || 0;
+    if (current < target.hints.length) {
+      state.hintsRevealed[step.hintKey] = current + 1;
       saveState();
     }
-    renderHints(stage);
+    renderHints(stage, step);
   }
 
   // ---------------------------------------------------------------------------
@@ -586,25 +727,40 @@
 
     const stage = config.stages[state.currentStage - 1];
     if (!stage) return;
+    const step = getStageStep(stage);
+    const target = step.isPiece ? step.piece : stage;
 
     const value = el.passcodeInput.value;
     if (!value.trim()) {
-      triggerWrongAnswer("Enter a passcode first.");
+      triggerWrongAnswer(
+        step.isPiece ? "Enter the mini-password first." : "Enter a passcode first."
+      );
       return;
     }
 
-    if (isPasscodeValid(stage, value)) {
+    if (isPasscodeValid(target, value)) {
       isTransitioning = true;
       el.passcodeInput.classList.remove("is-error");
       el.passcodeInput.classList.add("is-success");
-      el.feedbackMessage.textContent =
-        stage.id === TOTAL_STAGES ? "Unlocked! Revealing your gift..." : "Unlocked!";
+
+      if (step.isPiece) {
+        const isLastPiece = step.unlockedCount + 1 === step.totalPieces;
+        el.feedbackMessage.textContent = isLastPiece
+          ? "All pieces found! Time to assemble the QR code."
+          : `Nice! Unlocking Piece ${step.unlockedCount + 2}...`;
+      } else {
+        el.feedbackMessage.textContent =
+          stage.id === TOTAL_STAGES ? "Unlocked! Revealing your gift..." : "Unlocked!";
+      }
+
       el.feedbackMessage.className = "feedback-message is-success";
       el.stageCard.classList.add("is-unlocking");
       el.passcodeInput.blur();
 
       window.setTimeout(() => {
-        if (stage.id === TOTAL_STAGES) {
+        if (step.isPiece) {
+          state.stagePieces[stage.id] = step.unlockedCount + 1;
+        } else if (stage.id === TOTAL_STAGES) {
           state.completedTime = Date.now();
           state.currentStage = TOTAL_STAGES + 1;
         } else {
