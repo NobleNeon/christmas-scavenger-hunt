@@ -8,7 +8,8 @@ A mobile-first, interactive 4-stage Christmas scavenger hunt built with pure HTM
 - `styles.css` — Dark-mode festive theme with sticky progress bar and mobile-friendly controls
 - `config.js` — **Single place to edit all clues, titles, links, hints, and passcodes**
 - `app.js` — State persistence (`localStorage`), timer, passcode checking, progressive hints, and confetti
-- `assets/` — Place `maps-clue.jpg` (Stage 3 screenshot) and optional `final-gift.jpg` here
+- `assets/` — Place `maps-clue.jpg`, `final-spot-1.jpg`…`final-spot-6.jpg`, and optional `final-gift.jpg` here
+- `print-stage4-clues.html` — Local printable generator for Stage 4's camouflaged Red/Cyan clue cards
 
 ---
 
@@ -25,7 +26,7 @@ Replace these in `config.js` before sharing the link:
 | 1 — Final QR Code | `HOLLY` | `SE9MTFk=` |
 | 2 — Spotify Playlist | `NOEL` | `Tk9FTA==` |
 | 3 — Google Maps | `PINE` | `UElORQ==` |
-| 4 — YouTube Playlist | `SLEIGH` | `U0xFSUdI` |
+| 4 — The Hidden Lock *(cards: `Y R K O M N`, shift back `6` from `0+4+2`)* | `SLEIGH` | `U0xFSUdI` |
 
 Answers are checked **case-insensitively** with leading/trailing spaces trimmed.
 
@@ -55,7 +56,7 @@ Open `config.js` and update:
 4. **Media Links & Embeds:**
    - **Stage 2 (Spotify):** Update `spotifyUrl` with your playlist share link (for `spotifyEmbedUrl`, replace `/playlist/` with `/embed/playlist/`). In `timestampClues`, leave `timestamp: ""` so the twist stays hidden — he has to figure out that his Stage 1 paper codes are the timestamps! (If he reveals Hint 2, the app also reminds him of the Stage 1 codes he typed in case he lost a scrap of paper; set `showSavedCodesOnHint: null` to turn that off.) Set `pickLetter` to `1` (first letter), `2` (second), `-1` (last), or `null` to skip letter extraction.
    - **Stage 3 (Google Maps):** Save your Street View screenshot to `assets/maps-clue.jpg` (or change `mapsImagePath`) and update `mapsUrl` with your map link.
-   - **Stage 4 (YouTube):** Set `youtubeUrl` to your playlist URL. Set `youtubeEmbedUrl` to `https://www.youtube.com/embed/videoseries?list=YOUR_LIST_ID` (or leave it `""` to show just the clean `youtubeLinks` list).
+   - **Stage 4 (The Hidden Lock):** Snap close-up / weird-angle photos of spots around your house and save them as `assets/final-spot-1.jpg` … `assets/final-spot-6.jpg` (adjust `photoClues` to match your passcode length). Open **`print-stage4-clues.html`** in your browser, enter your final passcode and shift key (e.g., sum the digits of your Stage 1 Piece 1 code: `0:42` → `6`), test with the preview buttons, print in color, and hide each cut-out card at its matching spot.
 5. **Final Gift Reveal:** Edit `finalReveal.locationTitle`, `finalReveal.locationDetails`, and optionally drop a photo at `assets/final-gift.jpg` (or set `imagePath: ""` to hide it).
 
 ---

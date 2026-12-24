@@ -1353,6 +1353,492 @@ body {
   cursor: zoom-out;
 }
 
+/* ==========================================================================
+   Stage 4: The Hidden Lock (Photo Clues + Color Light + Cipher Wheel)
+   ========================================================================== */
+.vault-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.btn--light {
+  width: 100%;
+  min-height: 48px;
+  background: rgba(201, 59, 67, 0.14);
+  border-color: rgba(201, 59, 67, 0.42);
+  color: #f7a7ac;
+}
+
+.btn--light:hover {
+  background: rgba(201, 59, 67, 0.22);
+  border-color: rgba(201, 59, 67, 0.62);
+  color: #ffd3d6;
+}
+
+.spot-grid-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.spot-grid-title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.spot-grid-count {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.spot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.spot-card {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color var(--transition-fast);
+}
+
+.spot-card.is-filled {
+  border-color: rgba(62, 143, 84, 0.48);
+}
+
+.spot-photo-btn {
+  appearance: none;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 9px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #0d1014;
+  cursor: pointer;
+  position: relative;
+  display: block;
+}
+
+.spot-photo-btn:focus-visible {
+  outline: none;
+  border-color: var(--accent-gold);
+}
+
+.spot-photo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.spot-photo-zoom {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(18, 20, 23, 0.84);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
+.spot-placeholder {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 9px;
+  border: 1px dashed rgba(255, 255, 255, 0.16);
+  background: rgba(13, 16, 20, 0.65);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.spot-placeholder__label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.spot-placeholder__file {
+  font-size: 0.66rem;
+  color: var(--text-muted);
+  word-break: break-all;
+}
+
+.spot-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.spot-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.spot-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.spot-sub {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.spot-letter-input {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  text-align: center;
+  text-transform: uppercase;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: #0f1216;
+  color: var(--accent-gold);
+  font-family: var(--font-sans);
+  font-size: 1.08rem;
+  font-weight: 700;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+}
+
+.spot-letter-input::placeholder {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.spot-letter-input:focus {
+  outline: none;
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 0 2px rgba(229, 185, 92, 0.22);
+}
+
+.spot-card.is-filled .spot-letter-input {
+  border-color: rgba(62, 143, 84, 0.55);
+  background: rgba(46, 111, 64, 0.16);
+}
+
+/* Interactive Caesar Cipher Wheel Panel */
+.cipher-panel {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  padding: 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cipher-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cipher-panel__title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.cipher-shift-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(229, 185, 92, 0.12);
+  border: 1px solid rgba(229, 185, 92, 0.34);
+  color: var(--accent-gold);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.cipher-wheel-wrap {
+  position: relative;
+  width: 236px;
+  max-width: 100%;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
+}
+
+.cipher-wheel-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.cipher-inner-group {
+  transform-origin: 120px 120px;
+  transition: transform 260ms var(--ease-out);
+}
+
+.cipher-center-readout {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  text-align: center;
+}
+
+.cipher-center-key {
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--accent-gold);
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.cipher-center-label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.cipher-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cipher-step-btn {
+  appearance: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-elevated);
+  color: var(--text-primary);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.cipher-step-btn:hover,
+.cipher-step-btn:focus-visible {
+  background: #29303b;
+  border-color: var(--accent-gold);
+  outline: none;
+}
+
+.cipher-slider {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--accent-gold);
+  height: 28px;
+  cursor: pointer;
+}
+
+.cipher-decoded {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.cipher-decoded__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cipher-decoded__label {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.cipher-decoded__tiles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.cipher-tile {
+  min-width: 34px;
+  height: 38px;
+  padding: 0 6px;
+  border-radius: 8px;
+  border: 1px dashed var(--border-strong);
+  background: #0f1216;
+  color: var(--text-muted);
+  font-size: 1rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.cipher-tile.is-filled {
+  border-style: solid;
+  border-color: rgba(229, 185, 92, 0.48);
+  color: var(--text-primary);
+}
+
+.cipher-fill-btn {
+  appearance: none;
+  background: none;
+  border: 1px solid rgba(62, 143, 84, 0.45);
+  border-radius: 7px;
+  padding: 4px 10px;
+  color: #6bc282;
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.cipher-fill-btn:hover,
+.cipher-fill-btn:focus-visible {
+  background: rgba(46, 111, 64, 0.2);
+  outline: none;
+}
+
+.cipher-fill-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Full-screen Color Light Tool */
+.color-light {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background-color: #ff1a1a;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(18px + env(safe-area-inset-bottom, 0px));
+  transition: background-color 180ms ease;
+}
+
+.color-light__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.color-light__badge {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.46);
+  color: #ffffff;
+  font-size: 0.84rem;
+  font-weight: 600;
+  backdrop-filter: blur(8px);
+}
+
+.color-light__close {
+  appearance: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(0, 0, 0, 0.5);
+  color: #ffffff;
+  font-size: 1.6rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+
+.color-light__bottom {
+  background: rgba(12, 14, 18, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  backdrop-filter: blur(10px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.color-light__tip {
+  margin: 0;
+  text-align: center;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.color-light__swatches {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.color-swatch {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 6px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f2f4f7;
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.color-swatch.is-active {
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.color-swatch__dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+}
+
 /* Narrow phone tweaks */
 @media (max-width: 420px) {
   .input-group {

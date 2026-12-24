@@ -33,7 +33,7 @@ const HUNT_CONFIG = {
   title: "Christmas Scavenger Hunt",
   subtitle: "Four quick clues between you and your gift.",
   introNote:
-    "Set aside about 30–60 minutes. Everything runs right here on your phone with everyday apps — Spotify, Google Maps, and YouTube. Your progress saves automatically, so you can close the tab anytime and pick up where you left off.",
+    "Set aside about 45–60 minutes. Everything runs right here on your phone with everyday apps — Spotify, Google Maps, and a quick hunt around the house. Your progress saves automatically, so you can close the tab anytime and pick up where you left off.",
   startButtonText: "Start Hunt",
   footerText: "Made for Christmas Day",
 
@@ -201,36 +201,67 @@ const HUNT_CONFIG = {
     },
     {
       id: 4,
-      type: "youtube",
-      title: "YouTube Playlist",
-      shortLabel: "Videos",
-      clue: "One last stop before the gift. Open the playlist below and watch for the hidden word pieced together across the video titles or timestamps. Enter the final passcode to reveal the hiding spot.",
+      type: "cipher_vault",
+      title: "The Hidden Lock",
+      shortLabel: "Final Lock",
+      clue: "One last hunt around the house. Each close-up photo below matches a hidden spot with a printed clue card. Use the Color Light tool in a dim room to uncover the letter hidden on each card, enter all six below, then spin the Letter Shifter with the right key to unlock the final passcode.",
       inputLabel: "Final passcode",
       inputPlaceholder: "Enter final passcode",
-      // Replace LIST_ID with your YouTube playlist ID.
-      // Leave youtubeEmbedUrl as "" to hide the iframe and rely on the link list.
-      youtubeEmbedUrl: "",
-      youtubeUrl: "https://www.youtube.com/playlist?list=PL_REPLACE_WITH_YOUR_LIST_ID",
-      // Optional clean list of individual video links (shown below the embed if present)
-      youtubeLinks: [
+      // Upload your close-up/weird-angle photos to assets/final-spot-1.jpg ...
+      // (Clean placeholder cards display automatically until you upload them.)
+      // Use print-stage4-clues.html to generate matching camouflaged color-filter cards!
+      //
+      // Demo card letters (for final passcode "SLEIGH" shifted forward by +6):
+      //   Stage 1 Piece 1 code = "0:42" -> 0 + 4 + 2 = 6 (shift key!)
+      //   Encrypted cards: Y, R, K, O, M, N  --shift back 6-->  S, L, E, I, G, H
+      photoClues: [
         {
-          label: "Video 1 — Check the title",
-          url: "https://www.youtube.com"
+          id: 1,
+          label: "Spot 1",
+          hint: "Photo clue",
+          imagePath: "assets/final-spot-1.jpg"
         },
         {
-          label: "Video 2 — Pause at 0:15",
-          url: "https://www.youtube.com"
+          id: 2,
+          label: "Spot 2",
+          hint: "Photo clue",
+          imagePath: "assets/final-spot-2.jpg"
         },
         {
-          label: "Video 3 — Look in the description",
-          url: "https://www.youtube.com"
+          id: 3,
+          label: "Spot 3",
+          hint: "Photo clue",
+          imagePath: "assets/final-spot-3.jpg"
+        },
+        {
+          id: 4,
+          label: "Spot 4",
+          hint: "Photo clue",
+          imagePath: "assets/final-spot-4.jpg"
+        },
+        {
+          id: 5,
+          label: "Spot 5",
+          hint: "Photo clue",
+          imagePath: "assets/final-spot-5.jpg"
+        },
+        {
+          id: 6,
+          label: "Spot 6",
+          hint: "Photo clue",
+          imagePath: "assets/final-spot-6.jpg"
         }
       ],
+      // Optional: which hint # (1-indexed) should show his saved Stage 1 Piece 1 code
+      // as a callback reminder (set null to disable).
+      showSavedCodesOnHint: 3,
+      savedCodesMode: "piece1",
       // Demo: "SLEIGH"
       passcodes: ["U0xFSUdI"],
       hints: [
-        "Check the pinned clue or first few seconds of each clip before scrubbing ahead.",
-        "Combine the letters in playlist order for the final six-letter word."
+        "Turn screen brightness to max and dim the room lights: cyan/blue hidden ink turns dark under the Red light, and red/magenta ink turns dark under the Cyan light.",
+        "The letters look like gibberish because each one was shifted forward in the alphabet. Your shift key comes from Stage 1 — look back at Piece 1's code (X:XX).",
+        "Add the digits of your Stage 1 Piece 1 code together (for example, 0:42 → 0 + 4 + 2 = 6), then set the Letter Shifter to shift back by that number."
       ]
     }
   ],

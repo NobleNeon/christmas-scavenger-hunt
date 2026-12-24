@@ -257,6 +257,71 @@
       </div>
     </div>
 
+    <!-- Full-screen Color Light tool for decoding Stage 4 clue cards -->
+    <div
+      id="color-light-modal"
+      class="color-light"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Color filter light"
+      hidden
+    >
+      <div class="color-light__top">
+        <span id="color-light-label" class="color-light__badge">Red Light</span>
+        <button
+          id="color-light-close"
+          type="button"
+          class="color-light__close"
+          aria-label="Close color light"
+        >
+          &times;
+        </button>
+      </div>
+      <div class="color-light__bottom">
+        <p class="color-light__tip">
+          Turn screen brightness to max and dim the room lights.
+        </p>
+        <div class="color-light__swatches" role="group" aria-label="Select light color">
+          <button
+            type="button"
+            class="color-swatch is-active"
+            data-light-color="#ff1a1a"
+            data-light-name="Red Light"
+          >
+            <span class="color-swatch__dot" style="background: #ff1a1a;"></span>
+            <span>Red</span>
+          </button>
+          <button
+            type="button"
+            class="color-swatch"
+            data-light-color="#00e5ff"
+            data-light-name="Cyan Light"
+          >
+            <span class="color-swatch__dot" style="background: #00e5ff;"></span>
+            <span>Cyan</span>
+          </button>
+          <button
+            type="button"
+            class="color-swatch"
+            data-light-color="#00e676"
+            data-light-name="Green Light"
+          >
+            <span class="color-swatch__dot" style="background: #00e676;"></span>
+            <span>Green</span>
+          </button>
+          <button
+            type="button"
+            class="color-swatch"
+            data-light-color="#ffffff"
+            data-light-name="White Light"
+          >
+            <span class="color-swatch__dot" style="background: #ffffff;"></span>
+            <span>White</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
     <script src="config.js"></script>
     <script src="app.js"></script>
   </body>

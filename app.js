@@ -75,6 +75,10 @@
     resetModal: document.getElementById("reset-modal"),
     resetConfirm: document.getElementById("reset-confirm"),
 
+    colorLightModal: document.getElementById("color-light-modal"),
+    colorLightLabel: document.getElementById("color-light-label"),
+    colorLightClose: document.getElementById("color-light-close"),
+
     confettiCanvas: document.getElementById("confetti-canvas")
   };
 
@@ -93,12 +97,15 @@
       currentStage: 0,
       // Map of stageId -> number of chained pieces unlocked (e.g. Stage 1 QR pieces)
       stagePieces: {},
-      // Map of stageId -> array of entered piece codes (used in Stage 1 history & optional Stage 2 hint)
+      // Map of stageId -> array of entered piece codes (used in Stage 1 history & optional Stage 2/4 hints)
       stageCodes: {},
       // Map of hintKey (e.g. "1" or "1:p0") -> number of hints revealed
       hintsRevealed: {},
       // Map of scratchpadKey (e.g. "2:0") -> player's saved word notes
       scratchpad: {},
+      // Stage 4 cipher vault letters (e.g. "4:0" -> "Y") and current wheel shift (0–25)
+      cipherLetters: {},
+      cipherShift: 0,
       startTime: null,
       completedTime: null
     };
@@ -132,6 +139,16 @@
           parsed.scratchpad && typeof parsed.scratchpad === "object"
             ? parsed.scratchpad
             : {},
+        cipherLetters:
+          parsed.cipherLetters && typeof parsed.cipherLetters === "object"
+            ? parsed.cipherLetters
+            : {},
+        cipherShift:
+          typeof parsed.cipherShift === "number" &&
+          parsed.cipherShift >= 0 &&
+          parsed.cipherShift <= 25
+            ? Math.floor(parsed.cipherShift)
+            : 0,
         startTime: typeof parsed.startTime === "number" ? parsed.startTime : null,
         completedTime:
           typeof parsed.completedTime === "number" ? parsed.completedTime : null
@@ -762,6 +779,377 @@
       return;
     }
 
+    if (stage.type === "cipher_vault") {
+      const spots = Array.isArray(stage.photoClues) ? stage.photoClues : [];
+      const wrap = createEl("div", "vault-section");
+
+      // 1. Color Light launcher button
+      const lightBtn = createEl("button", "btn btn--light");
+      lightBtn.type = "button";
+      lightBtn.innerHTML = `
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 18h6"></path>
+          <path d="M10 22h4"></path>
+          <path d="M12 2a7 7 0 0 0-4 12.7c.7.5 1 1.2 1 2h6c0-.8.3-1.5 1-2A7 7 0 0 0 12 2z"></path>
+        </svg>
+        <span>Open Color Light</span>
+      `;
+      lightBtn.addEventListener("click", openColorLight);
+      wrap.appendChild(lightBtn);
+
+      // 2. Detail Photo Clue Grid
+      const gridHeader = createEl("div", "spot-grid-header");
+      const countEl = createEl("span", "spot-grid-count");
+      gridHeader.append(
+        createEl("span", "spot-grid-title", "Hidden Spots"),
+        countEl
+      );
+      wrap.appendChild(gridHeader);
+
+      const grid = createEl("div", "spot-grid");
+      const letterInputs = [];
+      const decodedTiles = [];
+      const shiftChar = (ch, backShift) => {
+        if (!/^[A-Z]$/i.test(ch)) return "";
+        const code = ch.toUpperCase().charCodeAt(0) - 65;
+        return String.fromCharCode(((code - backShift + 26) % 26) + 65);
+      };
+
+      let fillBtn = null;
+      const updateVaultOutputs = () => {
+        const shift = Number(state.cipherShift) || 0;
+        let filledCount = 0;
+        let decodedWord = "";
+
+        spots.forEach((_, idx) => {
+          const raw = String(state.cipherLetters[`${stage.id}:${idx}`] || "")
+            .replace(/[^a-z]/gi, "")
+            .toUpperCase()
+            .charAt(0);
+          const tile = decodedTiles[idx];
+          if (raw) {
+            filledCount += 1;
+            const shifted = shiftChar(raw, shift);
+            decodedWord += shifted;
+            if (tile) {
+              tile.textContent = shifted;
+              tile.classList.add("is-filled");
+            }
+          } else {
+            if (tile) {
+              tile.textContent = "_";
+              tile.classList.remove("is-filled");
+            }
+          }
+        });
+
+        countEl.textContent = `${filledCount} / ${spots.length} entered`;
+        if (fillBtn) {
+          fillBtn.disabled = decodedWord.length === 0;
+          fillBtn.dataset.word = decodedWord;
+        }
+      };
+
+      spots.forEach((spot, idx) => {
+        const key = `${stage.id}:${idx}`;
+        const savedLetter = String(state.cipherLetters[key] || "")
+          .replace(/[^a-z]/gi, "")
+          .toUpperCase()
+          .charAt(0);
+
+        const card = createEl("div", "spot-card");
+        card.classList.toggle("is-filled", Boolean(savedLetter));
+
+        const spotLabel = spot.label || `Spot ${idx + 1}`;
+        const imagePath = spot.imagePath || "";
+
+        const makePlaceholder = () => {
+          const ph = createEl("div", "spot-placeholder");
+          ph.append(
+            createEl("span", "spot-placeholder__label", spotLabel),
+            createEl(
+              "span",
+              "spot-placeholder__file",
+              imagePath || `assets/final-spot-${idx + 1}.jpg`
+            )
+          );
+          return ph;
+        };
+
+        if (imagePath) {
+          const photoBtn = createEl("button", "spot-photo-btn");
+          photoBtn.type = "button";
+          photoBtn.setAttribute("aria-label", `Zoom ${spotLabel} photo`);
+
+          const img = document.createElement("img");
+          img.className = "spot-photo-img";
+          img.src = imagePath;
+          img.alt = `${spotLabel} close-up clue`;
+
+          const zoomBadge = createEl("span", "spot-photo-zoom", "Zoom");
+          img.addEventListener("error", () => {
+            photoBtn.replaceWith(makePlaceholder());
+          });
+
+          photoBtn.addEventListener("click", () =>
+            openLightbox(imagePath, `${spotLabel} close-up clue`)
+          );
+          photoBtn.append(img, zoomBadge);
+          card.appendChild(photoBtn);
+        } else {
+          card.appendChild(makePlaceholder());
+        }
+
+        const footer = createEl("div", "spot-footer");
+        const meta = createEl("div", "spot-meta");
+        meta.append(
+          createEl("span", "spot-label", spotLabel),
+          createEl("span", "spot-sub", spot.hint || "Hidden card")
+        );
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "spot-letter-input";
+        input.maxLength = 1;
+        input.autocomplete = "off";
+        input.autocapitalize = "characters";
+        input.spellcheck = false;
+        input.placeholder = "?";
+        input.value = savedLetter;
+        input.setAttribute("aria-label", `Hidden letter from ${spotLabel}`);
+
+        input.addEventListener("input", () => {
+          const cleaned = input.value.replace(/[^a-z]/gi, "").toUpperCase().slice(-1);
+          input.value = cleaned;
+          if (cleaned) {
+            state.cipherLetters[key] = cleaned;
+            card.classList.add("is-filled");
+            if (idx + 1 < letterInputs.length && !letterInputs[idx + 1].value) {
+              letterInputs[idx + 1].focus();
+            }
+          } else {
+            delete state.cipherLetters[key];
+            card.classList.remove("is-filled");
+          }
+          saveState();
+          updateVaultOutputs();
+        });
+
+        input.addEventListener("focus", () => {
+          input.select();
+        });
+
+        letterInputs.push(input);
+        footer.append(meta, input);
+        card.appendChild(footer);
+        grid.appendChild(card);
+      });
+
+      wrap.appendChild(grid);
+
+      // 3. Interactive SVG Caesar Cipher Wheel
+      const cipherPanel = createEl("div", "cipher-panel");
+      const cipherHeader = createEl("div", "cipher-panel__header");
+      const shiftBadge = createEl("span", "cipher-shift-badge");
+      cipherHeader.append(
+        createEl("span", "cipher-panel__title", "Letter Shifter"),
+        shiftBadge
+      );
+      cipherPanel.appendChild(cipherHeader);
+
+      const wheelWrap = createEl("div", "cipher-wheel-wrap");
+      const svgNS = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(svgNS, "svg");
+      svg.setAttribute("viewBox", "0 0 240 240");
+      svg.setAttribute("class", "cipher-wheel-svg");
+      svg.setAttribute("aria-hidden", "true");
+
+      const mkSvg = (tag, attrs) => {
+        const node = document.createElementNS(svgNS, tag);
+        Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, String(v)));
+        return node;
+      };
+
+      // Fixed outer ring
+      svg.appendChild(
+        mkSvg("circle", {
+          cx: 120,
+          cy: 120,
+          r: 112,
+          fill: "#14181e",
+          stroke: "rgba(255,255,255,0.14)",
+          "stroke-width": 1.5
+        })
+      );
+      svg.appendChild(
+        mkSvg("circle", {
+          cx: 120,
+          cy: 120,
+          r: 86,
+          fill: "#192028",
+          stroke: "rgba(229,185,92,0.34)",
+          "stroke-width": 1.5
+        })
+      );
+
+      // Outer letters (card/encrypted letters, fixed)
+      for (let i = 0; i < 26; i += 1) {
+        const angle = (i * 360) / 26 - 90;
+        const rad = (angle * Math.PI) / 180;
+        const x = 120 + Math.cos(rad) * 99;
+        const y = 120 + Math.sin(rad) * 99;
+        const text = mkSvg("text", {
+          x: x.toFixed(1),
+          y: y.toFixed(1),
+          fill: i === 0 ? "#e5b95c" : "#a4acb9",
+          "font-size": i === 0 ? "11" : "10",
+          "font-weight": i === 0 ? "700" : "600",
+          "text-anchor": "middle",
+          "dominant-baseline": "central"
+        });
+        text.textContent = String.fromCharCode(65 + i);
+        svg.appendChild(text);
+      }
+
+      // Rotating inner ring (decoded letters)
+      const innerGroup = mkSvg("g", { class: "cipher-inner-group" });
+      innerGroup.appendChild(
+        mkSvg("circle", {
+          cx: 120,
+          cy: 120,
+          r: 82,
+          fill: "#11161d",
+          stroke: "rgba(62,143,84,0.45)",
+          "stroke-width": 1.2
+        })
+      );
+      innerGroup.appendChild(
+        mkSvg("circle", {
+          cx: 120,
+          cy: 120,
+          r: 52,
+          fill: "#14181e",
+          stroke: "rgba(255,255,255,0.08)",
+          "stroke-width": 1.2
+        })
+      );
+
+      for (let i = 0; i < 26; i += 1) {
+        const angle = (i * 360) / 26 - 90;
+        const rad = (angle * Math.PI) / 180;
+        const x = 120 + Math.cos(rad) * 67;
+        const y = 120 + Math.sin(rad) * 67;
+        const text = mkSvg("text", {
+          x: x.toFixed(1),
+          y: y.toFixed(1),
+          fill: "#6bc282",
+          "font-size": "9.5",
+          "font-weight": "700",
+          "text-anchor": "middle",
+          "dominant-baseline": "central"
+        });
+        text.textContent = String.fromCharCode(65 + i);
+        innerGroup.appendChild(text);
+      }
+
+      svg.appendChild(innerGroup);
+
+      // Small gold alignment marker at top
+      svg.appendChild(
+        mkSvg("polygon", {
+          points: "120,16 115,6 125,6",
+          fill: "#e5b95c"
+        })
+      );
+
+      const centerReadout = createEl("div", "cipher-center-readout");
+      const centerKey = createEl("span", "cipher-center-key", "0");
+      const centerLabel = createEl("span", "cipher-center-label", "shift back");
+      centerReadout.append(centerKey, centerLabel);
+
+      wheelWrap.append(svg, centerReadout);
+      cipherPanel.appendChild(wheelWrap);
+
+      // Controls (- / slider / +)
+      const controls = createEl("div", "cipher-controls");
+      const decBtn = createEl("button", "cipher-step-btn", "−");
+      decBtn.type = "button";
+      decBtn.setAttribute("aria-label", "Decrease shift");
+
+      const slider = document.createElement("input");
+      slider.type = "range";
+      slider.min = "0";
+      slider.max = "25";
+      slider.step = "1";
+      slider.className = "cipher-slider";
+      slider.setAttribute("aria-label", "Cipher shift amount");
+
+      const incBtn = createEl("button", "cipher-step-btn", "+");
+      incBtn.type = "button";
+      incBtn.setAttribute("aria-label", "Increase shift");
+
+      controls.append(decBtn, slider, incBtn);
+      cipherPanel.appendChild(controls);
+
+      const applyShiftUI = (shiftVal) => {
+        const cleanShift = ((Number(shiftVal) || 0) % 26 + 26) % 26;
+        state.cipherShift = cleanShift;
+        slider.value = String(cleanShift);
+        centerKey.textContent = String(cleanShift);
+        shiftBadge.textContent =
+          cleanShift === 0 ? "Shift: 0" : `Shift back ${cleanShift}`;
+        // Rotating inner ring clockwise by cleanShift steps aligns outer A with inner (A - cleanShift)
+        const deg = (cleanShift * 360) / 26;
+        innerGroup.style.transform = `rotate(${deg}deg)`;
+        updateVaultOutputs();
+      };
+
+      decBtn.addEventListener("click", () => {
+        applyShiftUI(state.cipherShift - 1);
+        saveState();
+      });
+      incBtn.addEventListener("click", () => {
+        applyShiftUI(state.cipherShift + 1);
+        saveState();
+      });
+      slider.addEventListener("input", () => {
+        applyShiftUI(Number(slider.value));
+        saveState();
+      });
+
+      // Live Decoded Tiles
+      const decodedWrap = createEl("div", "cipher-decoded");
+      const decodedRow = createEl("div", "cipher-decoded__row");
+      decodedRow.appendChild(
+        createEl("span", "cipher-decoded__label", "Decoded letters")
+      );
+      fillBtn = createEl("button", "cipher-fill-btn", "Use word");
+      fillBtn.type = "button";
+      fillBtn.addEventListener("click", () => {
+        if (fillBtn.dataset.word) {
+          el.passcodeInput.value = fillBtn.dataset.word;
+          el.passcodeInput.classList.remove("is-error");
+          el.passcodeInput.focus();
+        }
+      });
+      decodedRow.appendChild(fillBtn);
+
+      const tilesRow = createEl("div", "cipher-decoded__tiles");
+      spots.forEach(() => {
+        const tile = createEl("span", "cipher-tile", "_");
+        decodedTiles.push(tile);
+        tilesRow.appendChild(tile);
+      });
+
+      decodedWrap.append(decodedRow, tilesRow);
+      cipherPanel.appendChild(decodedWrap);
+      wrap.appendChild(cipherPanel);
+
+      el.stageMedia.appendChild(wrap);
+      applyShiftUI(state.cipherShift);
+      return;
+    }
+
     el.stageMedia.hidden = true;
   }
 
@@ -816,7 +1204,20 @@
         const savedCodes = Array.isArray(state.stageCodes[1])
           ? state.stageCodes[1].filter(Boolean)
           : [];
-        if (savedCodes.length > 0) {
+        if (stage.savedCodesMode === "piece1") {
+          const firstCode =
+            Array.isArray(state.stageCodes[1]) && state.stageCodes[1][0]
+              ? state.stageCodes[1][0]
+              : "";
+          if (firstCode) {
+            const note = createEl(
+              "div",
+              "hint-saved-codes",
+              `Your Stage 1 Piece 1 code: ${firstCode}`
+            );
+            li.appendChild(note);
+          }
+        } else if (savedCodes.length > 0) {
           const note = createEl(
             "div",
             "hint-saved-codes",
@@ -1022,6 +1423,18 @@
     document.body.style.overflow = "";
   }
 
+  function openColorLight() {
+    if (!el.colorLightModal) return;
+    el.colorLightModal.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeColorLight() {
+    if (!el.colorLightModal) return;
+    el.colorLightModal.hidden = true;
+    document.body.style.overflow = "";
+  }
+
   function resetHunt() {
     stopConfetti();
     stopTimerTicking();
@@ -1161,8 +1574,25 @@
     el.lightboxImage.classList.toggle("is-zoomed");
   });
 
+  if (el.colorLightClose) {
+    el.colorLightClose.addEventListener("click", closeColorLight);
+  }
+
+  document.querySelectorAll("[data-light-color]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const color = btn.getAttribute("data-light-color") || "#ff1a1a";
+      const name = btn.getAttribute("data-light-name") || "Color Light";
+      el.colorLightModal.style.backgroundColor = color;
+      el.colorLightLabel.textContent = name;
+      document.querySelectorAll("[data-light-color]").forEach((other) => {
+        other.classList.toggle("is-active", other === btn);
+      });
+    });
+  });
+
   window.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
+      if (el.colorLightModal && !el.colorLightModal.hidden) closeColorLight();
       if (!el.lightboxModal.hidden) closeLightbox();
       if (!el.resetModal.hidden) closeResetModal();
     }
