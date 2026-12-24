@@ -18,10 +18,10 @@ Replace these in `config.js` before sharing the link:
 
 | Stage | Demo Answer | Base64 Value |
 | --- | --- | --- |
-| 1 — Piece 1 (mini-password) | `MUG` | `TVVH` |
-| 1 — Piece 2 (mini-password) | `COAT` | `Q09BVA==` |
-| 1 — Piece 3 (mini-password) | `BOOK` | `Qk9PSw==` |
-| 1 — Piece 4 (mini-password) | `LAMP` | `TEFNUA==` |
+| 1 — Piece 1 (printed code / Track 1 timestamp) | `0:42` *(or `00:42`)* | `MDo0Mg==` *(or `MDA6NDI=`)* |
+| 1 — Piece 2 (printed code / Track 2 timestamp) | `1:15` *(or `01:15`)* | `MToxNQ==` *(or `MDE6MTU=`)* |
+| 1 — Piece 3 (printed code / Track 3 timestamp) | `0:58` *(or `00:58`)* | `MDo1OA==` *(or `MDA6NTg=`)* |
+| 1 — Piece 4 (printed code / Track 4 timestamp) | `1:34` *(or `01:34`)* | `MTozNA==` *(or `MDE6MzQ=`)* |
 | 1 — Final QR Code | `HOLLY` | `SE9MTFk=` |
 | 2 — Spotify Playlist | `NOEL` | `Tk9FTA==` |
 | 3 — Google Maps | `PINE` | `UElORQ==` |
@@ -37,7 +37,7 @@ Open `config.js` and update:
 
 1. **Title & Intro Copy** — `title`, `subtitle`, `introNote`, `startButtonText`, and `footerText`.
 2. **Clues & Hints** — For each stage (`1` to `4`), edit `title`, `clue`, and the `hints` array (add 1 or more progressive hints).
-   - **Stage 1 Clue Chain (`pieces`):** Each piece has its own `clue`, Base64 `passcodes` (mini-password found with that piece), and optional `hints`. Entering the right mini-password unlocks the next piece's clue. Add or remove entries in `pieces` as needed — once all pieces are found, the player enters the final QR code passcode to unlock Stage 2.
+   - **Stage 1 → Stage 2 Twist (`pieces`):** Each printed QR piece carries a step code that doubles as a **Spotify timestamp** for Stage 2 (e.g. `0:42`). Enter those Base64-encoded timestamps in Stage 1's `pieces[].passcodes` (include both `"0:42"` and `"00:42"` for times under a minute). Add or remove pieces as needed — once all pieces are found, he enters the assembled QR code passcode to unlock Stage 2.
 3. **Passcodes (Base64 encoded)** — Encode your real answers so they aren't sitting in plain text in the source:
    - **Browser Console (F12):**
      ```js
@@ -53,7 +53,7 @@ Open `config.js` and update:
      ```
    Paste the output into that stage's `passcodes` array (you can include multiple accepted answers if helpful).
 4. **Media Links & Embeds:**
-   - **Stage 2 (Spotify):** Update `spotifyUrl` with your playlist share link (for `spotifyEmbedUrl`, replace `/playlist/` with `/embed/playlist/`). Then edit `timestampClues` with each song's `track`, exact `timestamp` (e.g. `"0:42"`), `instruction`, and optional `pickLetter` (`1` = first letter, `2` = second letter, `-1` = last letter, or `null` to skip letter extraction). Players get an optional saved scratchpad to jot down each heard word before entering the final passcode.
+   - **Stage 2 (Spotify):** Update `spotifyUrl` with your playlist share link (for `spotifyEmbedUrl`, replace `/playlist/` with `/embed/playlist/`). In `timestampClues`, leave `timestamp: ""` so the twist stays hidden — he has to figure out that his Stage 1 paper codes are the timestamps! (If he reveals Hint 2, the app also reminds him of the Stage 1 codes he typed in case he lost a scrap of paper; set `showSavedCodesOnHint: null` to turn that off.) Set `pickLetter` to `1` (first letter), `2` (second), `-1` (last), or `null` to skip letter extraction.
    - **Stage 3 (Google Maps):** Save your Street View screenshot to `assets/maps-clue.jpg` (or change `mapsImagePath`) and update `mapsUrl` with your map link.
    - **Stage 4 (YouTube):** Set `youtubeUrl` to your playlist URL. Set `youtubeEmbedUrl` to `https://www.youtube.com/embed/videoseries?list=YOUR_LIST_ID` (or leave it `""` to show just the clean `youtubeLinks` list).
 5. **Final Gift Reveal:** Edit `finalReveal.locationTitle`, `finalReveal.locationDetails`, and optionally drop a photo at `assets/final-gift.jpg` (or set `imagePath: ""` to hide it).

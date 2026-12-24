@@ -1092,6 +1092,16 @@ body {
   font-weight: 600;
 }
 
+.hint-saved-codes {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  color: var(--accent-gold);
+  font-size: 0.86rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Final Screen */
 .card--final {
   text-align: center;

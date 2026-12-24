@@ -93,6 +93,8 @@
       currentStage: 0,
       // Map of stageId -> number of chained pieces unlocked (e.g. Stage 1 QR pieces)
       stagePieces: {},
+      // Map of stageId -> array of entered piece codes (used in Stage 1 history & optional Stage 2 hint)
+      stageCodes: {},
       // Map of hintKey (e.g. "1" or "1:p0") -> number of hints revealed
       hintsRevealed: {},
       // Map of scratchpadKey (e.g. "2:0") -> player's saved word notes
@@ -117,6 +119,10 @@
         stagePieces:
           parsed.stagePieces && typeof parsed.stagePieces === "object"
             ? parsed.stagePieces
+            : {},
+        stageCodes:
+          parsed.stageCodes && typeof parsed.stageCodes === "object"
+            ? parsed.stageCodes
             : {},
         hintsRevealed:
           parsed.hintsRevealed && typeof parsed.hintsRevealed === "object"
@@ -333,9 +339,9 @@
     if (step.isPiece) {
       const pieceLabel = step.piece.label || `Piece ${step.unlockedCount + 1}`;
       el.passcodeLabel.textContent =
-        step.piece.inputLabel || `Mini-password from ${pieceLabel}`;
+        step.piece.inputLabel || `Code from ${pieceLabel}`;
       el.passcodeInput.placeholder =
-        step.piece.inputPlaceholder || "Enter mini-password";
+        step.piece.inputPlaceholder || "Enter code";
       el.submitButton.textContent =
         step.unlockedCount + 1 === step.totalPieces
           ? "Got Last Piece"
@@ -394,6 +400,9 @@
         tracker.append(header, pills);
 
         if (step.unlockedCount > 0) {
+          const savedCodes = Array.isArray(state.stageCodes[stage.id])
+            ? state.stageCodes[stage.id]
+            : [];
           const details = createEl("details", "found-pieces-details");
           const summary = createEl(
             "summary",
@@ -404,7 +413,12 @@
           for (let i = 0; i < step.unlockedCount; i += 1) {
             const p = stage.pieces[i];
             const li = document.createElement("li");
-            const strong = createEl("strong", "", `✓ ${p.label || `Piece ${i + 1}`}: `);
+            const codeText = savedCodes[i] ? ` (${savedCodes[i]})` : "";
+            const strong = createEl(
+              "strong",
+              "",
+              `✓ ${p.label || `Piece ${i + 1}`}${codeText}: `
+            );
             li.append(strong, document.createTextNode(p.clue));
             list.appendChild(li);
           }
@@ -497,10 +511,18 @@
           (item) => typeof item.pickLetter === "number" && item.pickLetter !== 0
         );
 
+        const hasVisibleTimestamps = clues.some(
+          (item) => Boolean(item && String(item.timestamp || "").trim())
+        );
+
         const section = createEl("div", "timestamp-section");
         const header = createEl("div", "timestamp-section__header");
         header.append(
-          createEl("span", "timestamp-section__title", "Timestamp Clues"),
+          createEl(
+            "span",
+            "timestamp-section__title",
+            hasVisibleTimestamps ? "Timestamp Clues" : "Track Notes"
+          ),
           createEl("span", "timestamp-section__hint", "Optional scratchpad")
         );
         section.appendChild(header);
@@ -520,6 +542,7 @@
           const savedVal = state.scratchpad[scratchKey] || "";
           const usesPicker =
             typeof item.pickLetter === "number" && item.pickLetter !== 0;
+          const tsText = String(item.timestamp || "").trim();
 
           const card = createEl("div", "timestamp-card");
           card.classList.toggle("is-filled", Boolean(savedVal.trim()));
@@ -531,9 +554,11 @@
               "span",
               "timestamp-track",
               item.track || `Track ${idx + 1}`
-            ),
-            createEl("span", "timestamp-chip", item.timestamp || "0:00")
+            )
           );
+          if (tsText) {
+            top.appendChild(createEl("span", "timestamp-chip", tsText));
+          }
           card.appendChild(top);
 
           if (item.instruction) {
@@ -550,9 +575,12 @@
           input.spellcheck = false;
           input.placeholder = "Jot down the word...";
           input.value = savedVal;
+          const labelTrack = item.track || `Track ${idx + 1}`;
           input.setAttribute(
             "aria-label",
-            `Word heard for ${item.track || `Track ${idx + 1}`} at ${item.timestamp || "timestamp"}`
+            tsText
+              ? `Word heard for ${labelTrack} at ${tsText}`
+              : `Word heard for ${labelTrack}`
           );
           inputRow.appendChild(input);
 
@@ -779,7 +807,25 @@
 
     el.hintList.innerHTML = "";
     for (let i = 0; i < revealedCount; i += 1) {
-      el.hintList.appendChild(createEl("li", "", hints[i]));
+      const li = createEl("li", "", hints[i]);
+      if (
+        !step.isPiece &&
+        typeof stage.showSavedCodesOnHint === "number" &&
+        i + 1 === stage.showSavedCodesOnHint
+      ) {
+        const savedCodes = Array.isArray(state.stageCodes[1])
+          ? state.stageCodes[1].filter(Boolean)
+          : [];
+        if (savedCodes.length > 0) {
+          const note = createEl(
+            "div",
+            "hint-saved-codes",
+            `Your Stage 1 codes: ${savedCodes.join(" · ")}`
+          );
+          li.appendChild(note);
+        }
+      }
+      el.hintList.appendChild(li);
     }
 
     el.hintDrawer.hidden = revealedCount === 0;
@@ -881,7 +927,7 @@
     const value = el.passcodeInput.value;
     if (!value.trim()) {
       triggerWrongAnswer(
-        step.isPiece ? "Enter the mini-password first." : "Enter a passcode first."
+        step.isPiece ? "Enter the code first." : "Enter a passcode first."
       );
       return;
     }
@@ -907,6 +953,10 @@
 
       window.setTimeout(() => {
         if (step.isPiece) {
+          if (!Array.isArray(state.stageCodes[stage.id])) {
+            state.stageCodes[stage.id] = [];
+          }
+          state.stageCodes[stage.id][step.unlockedCount] = value.trim();
           state.stagePieces[stage.id] = step.unlockedCount + 1;
         } else if (stage.id === TOTAL_STAGES) {
           state.completedTime = Date.now();
