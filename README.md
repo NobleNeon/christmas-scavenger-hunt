@@ -53,7 +53,7 @@ Open `config.js` and update:
      ```
    Paste the output into that stage's `passcodes` array (you can include multiple accepted answers if helpful).
 4. **Media Links & Embeds:**
-   - **Stage 2 (Spotify):** Update `spotifyUrl` with your playlist share link. For `spotifyEmbedUrl`, replace `/playlist/` with `/embed/playlist/`.
+   - **Stage 2 (Spotify):** Update `spotifyUrl` with your playlist share link (for `spotifyEmbedUrl`, replace `/playlist/` with `/embed/playlist/`). Then edit `timestampClues` with each song's `track`, exact `timestamp` (e.g. `"0:42"`), `instruction`, and optional `pickLetter` (`1` = first letter, `2` = second letter, `-1` = last letter, or `null` to skip letter extraction). Players get an optional saved scratchpad to jot down each heard word before entering the final passcode.
    - **Stage 3 (Google Maps):** Save your Street View screenshot to `assets/maps-clue.jpg` (or change `mapsImagePath`) and update `mapsUrl` with your map link.
    - **Stage 4 (YouTube):** Set `youtubeUrl` to your playlist URL. Set `youtubeEmbedUrl` to `https://www.youtube.com/embed/videoseries?list=YOUR_LIST_ID` (or leave it `""` to show just the clean `youtubeLinks` list).
 5. **Final Gift Reveal:** Edit `finalReveal.locationTitle`, `finalReveal.locationDetails`, and optionally drop a photo at `assets/final-gift.jpg` (or set `imagePath: ""` to hide it).

@@ -95,6 +95,8 @@
       stagePieces: {},
       // Map of hintKey (e.g. "1" or "1:p0") -> number of hints revealed
       hintsRevealed: {},
+      // Map of scratchpadKey (e.g. "2:0") -> player's saved word notes
+      scratchpad: {},
       startTime: null,
       completedTime: null
     };
@@ -119,6 +121,10 @@
         hintsRevealed:
           parsed.hintsRevealed && typeof parsed.hintsRevealed === "object"
             ? parsed.hintsRevealed
+            : {},
+        scratchpad:
+          parsed.scratchpad && typeof parsed.scratchpad === "object"
+            ? parsed.scratchpad
             : {},
         startTime: typeof parsed.startTime === "number" ? parsed.startTime : null,
         completedTime:
@@ -472,6 +478,148 @@
         link.target = "_blank";
         link.rel = "noopener noreferrer";
         el.stageMedia.appendChild(link);
+      }
+
+      const clues = Array.isArray(stage.timestampClues)
+        ? stage.timestampClues
+        : [];
+      if (clues.length > 0) {
+        const extractLetter = (word, pickLetter) => {
+          if (typeof pickLetter !== "number" || pickLetter === 0) return "";
+          const cleaned = String(word || "").replace(/[^a-z0-9]/gi, "");
+          if (!cleaned) return "";
+          const idx = pickLetter < 0 ? cleaned.length + pickLetter : pickLetter - 1;
+          if (idx < 0 || idx >= cleaned.length) return "";
+          return cleaned.charAt(idx).toUpperCase();
+        };
+
+        const hasLetterPicker = clues.some(
+          (item) => typeof item.pickLetter === "number" && item.pickLetter !== 0
+        );
+
+        const section = createEl("div", "timestamp-section");
+        const header = createEl("div", "timestamp-section__header");
+        header.append(
+          createEl("span", "timestamp-section__title", "Timestamp Clues"),
+          createEl("span", "timestamp-section__hint", "Optional scratchpad")
+        );
+        section.appendChild(header);
+
+        const list = createEl("div", "timestamp-list");
+        const summarySlots = [];
+
+        const updateSummarySlot = (slotIdx, letter) => {
+          const slot = summarySlots[slotIdx];
+          if (!slot) return;
+          slot.textContent = letter || "_";
+          slot.classList.toggle("is-filled", Boolean(letter));
+        };
+
+        clues.forEach((item, idx) => {
+          const scratchKey = `${stage.id}:${idx}`;
+          const savedVal = state.scratchpad[scratchKey] || "";
+          const usesPicker =
+            typeof item.pickLetter === "number" && item.pickLetter !== 0;
+
+          const card = createEl("div", "timestamp-card");
+          card.classList.toggle("is-filled", Boolean(savedVal.trim()));
+
+          const top = createEl("div", "timestamp-card__top");
+          top.append(
+            createEl("span", "timestamp-index", String(idx + 1)),
+            createEl(
+              "span",
+              "timestamp-track",
+              item.track || `Track ${idx + 1}`
+            ),
+            createEl("span", "timestamp-chip", item.timestamp || "0:00")
+          );
+          card.appendChild(top);
+
+          if (item.instruction) {
+            card.appendChild(
+              createEl("p", "timestamp-instruction", item.instruction)
+            );
+          }
+
+          const inputRow = createEl("div", "timestamp-input-row");
+          const input = document.createElement("input");
+          input.type = "text";
+          input.className = "timestamp-input";
+          input.autocomplete = "off";
+          input.spellcheck = false;
+          input.placeholder = "Jot down the word...";
+          input.value = savedVal;
+          input.setAttribute(
+            "aria-label",
+            `Word heard for ${item.track || `Track ${idx + 1}`} at ${item.timestamp || "timestamp"}`
+          );
+          inputRow.appendChild(input);
+
+          let letterBadge = null;
+          if (usesPicker) {
+            const initialLetter = extractLetter(savedVal, item.pickLetter);
+            letterBadge = createEl(
+              "span",
+              "timestamp-letter",
+              initialLetter || "—"
+            );
+            letterBadge.classList.toggle("has-letter", Boolean(initialLetter));
+            letterBadge.setAttribute("aria-label", "Extracted letter");
+            inputRow.appendChild(letterBadge);
+          }
+
+          input.addEventListener("input", () => {
+            const val = input.value;
+            if (val.trim()) {
+              state.scratchpad[scratchKey] = val;
+            } else {
+              delete state.scratchpad[scratchKey];
+            }
+            saveState();
+            card.classList.toggle("is-filled", Boolean(val.trim()));
+
+            if (usesPicker) {
+              const letter = extractLetter(val, item.pickLetter);
+              if (letterBadge) {
+                letterBadge.textContent = letter || "—";
+                letterBadge.classList.toggle("has-letter", Boolean(letter));
+              }
+              updateSummarySlot(idx, letter);
+            }
+          });
+
+          card.appendChild(inputRow);
+          list.appendChild(card);
+        });
+
+        section.appendChild(list);
+
+        if (hasLetterPicker) {
+          const collected = createEl("div", "collected-letters");
+          collected.appendChild(
+            createEl("span", "collected-letters__label", "Pulled letters")
+          );
+          const slotsWrap = createEl("div", "collected-letters__slots");
+          clues.forEach((item, idx) => {
+            const usesPicker =
+              typeof item.pickLetter === "number" && item.pickLetter !== 0;
+            if (!usesPicker) {
+              summarySlots.push(null);
+              return;
+            }
+            const savedVal = state.scratchpad[`${stage.id}:${idx}`] || "";
+            const letter = extractLetter(savedVal, item.pickLetter);
+            const slot = createEl("span", "letter-slot", letter || "_");
+            slot.classList.toggle("is-filled", Boolean(letter));
+            summarySlots.push(slot);
+            slotsWrap.appendChild(slot);
+          });
+          collected.appendChild(slotsWrap);
+          section.appendChild(collected);
+        }
+
+        el.stageMedia.appendChild(section);
       }
       return;
     }

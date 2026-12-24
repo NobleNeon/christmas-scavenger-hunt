@@ -125,8 +125,8 @@ const HUNT_CONFIG = {
       type: "spotify",
       title: "Spotify Playlist",
       shortLabel: "Playlist",
-      clue: "Open this holiday playlist and take a close look at the track order. Read the first letter of each song title from top to bottom to spell out the next passcode.",
-      inputLabel: "Passcode from the playlist",
+      clue: "This one takes a listen — you can't solve it from the song titles. Open the playlist, jump to each timestamp below, and catch the word sung right at that mark. Pull the requested letter from each word in order to spell the passcode.",
+      inputLabel: "Passcode from the lyrics",
       inputPlaceholder: "Enter passcode",
       // Replace with your real Spotify playlist embed & share URLs.
       // Tip: In Spotify, click Share -> Copy link to playlist, then change
@@ -134,11 +134,44 @@ const HUNT_CONFIG = {
       spotifyEmbedUrl:
         "https://open.spotify.com/embed/playlist/37i9dQZF1DX0Yxoavh5qJV?utm_source=generator&theme=0",
       spotifyUrl: "https://open.spotify.com/playlist/37i9dQZF1DX0Yxoavh5qJV",
+      // Editable list of lyric timestamps (add or remove as many as you like).
+      //   track:       Which song to play (e.g. "Track 1" or song name)
+      //   timestamp:   Exact time to scrub to (e.g. "0:42")
+      //   instruction: Short prompt telling him which word/letter to grab
+      //   pickLetter:  Optional scratchpad helper — 1 = 1st letter, 2 = 2nd,
+      //                -1 = last letter, or null to disable letter extraction.
+      //   (Note: replace these demo timestamps with your real playlist marks!)
+      timestampClues: [
+        {
+          track: "Track 1",
+          timestamp: "0:42",
+          instruction: "1st letter of the word sung right here",
+          pickLetter: 1
+        },
+        {
+          track: "Track 2",
+          timestamp: "1:15",
+          instruction: "1st letter of the word sung right here",
+          pickLetter: 1
+        },
+        {
+          track: "Track 3",
+          timestamp: "0:58",
+          instruction: "1st letter of the word sung right here",
+          pickLetter: 1
+        },
+        {
+          track: "Track 4",
+          timestamp: "1:34",
+          instruction: "1st letter of the word sung right here",
+          pickLetter: 1
+        }
+      ],
       // Demo: "NOEL"
       passcodes: ["Tk9FTA=="],
       hints: [
-        "You don't have to listen to every track — just scan the tracklist in order.",
-        "Take the first letter of each song title to form a four-letter festive word."
+        "Open the song in the Spotify app so you can scrub precisely and watch the synced lyrics roll by.",
+        "Jot each heard word in the optional scratchpad boxes above — your pulled letters will line up in order."
       ]
     },
     {
