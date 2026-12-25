@@ -147,8 +147,8 @@ const HUNT_CONFIG = {
       // Tip: In Spotify, click Share -> Copy link to playlist, then change
       // open.spotify.com/playlist/ID  to  open.spotify.com/embed/playlist/ID
       spotifyEmbedUrl:
-        "https://open.spotify.com/embed/playlist/37i9dQZF1DX0Yxoavh5qJV?utm_source=generator&theme=0",
-      spotifyUrl: "https://open.spotify.com/playlist/37i9dQZF1DX0Yxoavh5qJV",
+        "https://open.spotify.com/embed/playlist/1vcKACIVfYqlT7POumS1iB?utm_source=generator&theme=0",
+      spotifyUrl: "https://open.spotify.com/playlist/1vcKACIVfYqlT7POumS1iB",
       // Editable list of track scratchpad cards (add or remove to match Stage 1 pieces).
       //   track:       Which song to play (e.g. "Track 1" or song name)
       //   timestamp:   Leave "" to keep the twist hidden (he uses the Stage 1 paper codes!).
