@@ -17,14 +17,14 @@
  *   Windows PowerShell:
  *     [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("my answer"))
  *
- * Demo passcodes currently set below (replace these before sharing!):
- *   Stage 1 Piece 1: "0:42"   -> MDo0Mg== (also accepts "00:42" -> MDA6NDI=)
- *   Stage 1 Piece 2: "1:15"   -> MToxNQ== (also accepts "01:15" -> MDE6MTU=)
- *   Stage 1 Piece 3: "0:58"   -> MDo1OA== (also accepts "00:58" -> MDA6NTg=)
- *   Stage 1 Piece 4: "1:34"   -> MTozNA== (also accepts "01:34" -> MDE6MzQ=)
- *   Stage 1 Final:   "HOLLY"  -> SE9MTFk=
+ * Passcodes currently set below:
+ *   Stage 1 Piece 1: "0:40"   -> MDo0MA== (also "00:40" -> MDA6NDA=) — F.U.N. Song (N)
+ *   Stage 1 Piece 2: "1:40"   -> MTo0MA== (also "01:40" -> MDE6NDA=) — HOT TO GO! (O)
+ *   Stage 1 Piece 3: "1:09"   -> MTowOQ== (also "01:09" -> MDE6MDk=) — Affection (E/L)
+ *   Stage 1 Piece 4: "0:28"   -> MDoyOA== (also "00:28" -> MDA6Mjg=) — Mercury (L/E)
+ *   Stage 1 Final:   "HOLLY"  -> SE9MTFk= (demo)
  *   Stage 2:         "NOEL"   -> Tk9FTA==
- *   Stage 3:         "PINE"   -> UElORQ==
+ *   Stage 3:         "PINE"   -> UElORQ== (demo)
  *   Stage 4:         "PEANUT BUTTER" -> cGVhbnV0IGJ1dHRlcg==
  */
 
@@ -75,8 +75,8 @@ const HUNT_CONFIG = {
           imageAlt: "Close-up photo clue for Piece 1",
           inputLabel: "Code from Piece 1",
           inputPlaceholder: "Enter code",
-          // Demo: "0:42" or "00:42"
-          passcodes: ["MDo0Mg==", "MDA6NDI="],
+          // "0:40" or "00:40" — F.U.N. Song (SpongeBob SquarePants) -> N
+          passcodes: ["MDo0MA==", "MDA6NDA="],
           hints: [
             "Tap the photo to zoom in and look closely at the textures, edges, or colors.",
             "Replace this hint in config.js with a quick nudge for Piece 1's room."
@@ -90,8 +90,8 @@ const HUNT_CONFIG = {
           imageAlt: "Close-up photo clue for Piece 2",
           inputLabel: "Code from Piece 2",
           inputPlaceholder: "Enter code",
-          // Demo: "1:15" or "01:15"
-          passcodes: ["MToxNQ==", "MDE6MTU="],
+          // "1:40" or "01:40" — HOT TO GO! (Chappell Roan) -> O
+          passcodes: ["MTo0MA==", "MDE6NDA="],
           hints: [
             "Tap the photo to zoom in and check the lighting or background angles.",
             "Replace this hint in config.js with a quick nudge for Piece 2's room."
@@ -105,8 +105,8 @@ const HUNT_CONFIG = {
           imageAlt: "Close-up photo clue for Piece 3",
           inputLabel: "Code from Piece 3",
           inputPlaceholder: "Enter code",
-          // Demo: "0:58" or "00:58"
-          passcodes: ["MDo1OA==", "MDA6NTg="],
+          // "1:09" or "01:09" — Affection (BoyWithUke) -> E/L
+          passcodes: ["MTowOQ==", "MDE6MDk="],
           hints: [
             "Think about everyday spots you walk past without really looking closely.",
             "Replace this hint in config.js with a quick nudge for Piece 3's room."
@@ -120,8 +120,8 @@ const HUNT_CONFIG = {
           imageAlt: "Close-up photo clue for Piece 4",
           inputLabel: "Code from Piece 4",
           inputPlaceholder: "Enter code",
-          // Demo: "1:34" or "01:34"
-          passcodes: ["MTozNA==", "MDE6MzQ="],
+          // "0:28" or "00:28" — Mercury (chandol) -> L/E
+          passcodes: ["MDoyOA==", "MDA6Mjg="],
           hints: [
             "Replace this hint in config.js with a quick nudge for Piece 4's room."
           ]
@@ -140,7 +140,7 @@ const HUNT_CONFIG = {
       type: "spotify",
       title: "Spotify Playlist",
       shortLabel: "Playlist",
-      clue: "The song titles won't help you here — you'll have to listen. You already picked up four clues on those Stage 1 paper pieces. Figure out what they point to in this playlist, catch the word sung at each spot, and pull the requested letter in order to spell the passcode.",
+      clue: "The song titles won't help you here — you'll have to listen. You already picked up four clues on those Stage 1 paper pieces. Figure out what they point to in this playlist, listen for the letter sung at each spot, and put them together in order to spell the passcode.",
       inputLabel: "Passcode from the playlist",
       inputPlaceholder: "Enter passcode",
       // Replace with your real Spotify playlist embed & share URLs.
@@ -152,44 +152,44 @@ const HUNT_CONFIG = {
       // Editable list of track scratchpad cards (add or remove to match Stage 1 pieces).
       //   track:       Which song to play (e.g. "Track 1" or song name)
       //   timestamp:   Leave "" to keep the twist hidden (he uses the Stage 1 paper codes!).
-      //                Fill in e.g. "0:42" only if you want the time displayed openly.
-      //   instruction: Short prompt telling him which word/letter to grab
+      //                Fill in e.g. "0:40" only if you want the time displayed openly.
+      //   instruction: Short prompt telling him what to listen for
       //   pickLetter:  Optional scratchpad helper — 1 = 1st letter, 2 = 2nd,
       //                -1 = last letter, or null to disable letter extraction.
       timestampClues: [
         {
           track: "Track 1",
           timestamp: "",
-          instruction: "1st letter of the word sung at your spot",
+          instruction: "Letter sung right at your spot",
           pickLetter: 1
         },
         {
           track: "Track 2",
           timestamp: "",
-          instruction: "1st letter of the word sung at your spot",
+          instruction: "Letter sung right at your spot",
           pickLetter: 1
         },
         {
           track: "Track 3",
           timestamp: "",
-          instruction: "1st letter of the word sung at your spot",
+          instruction: "Letter sung right at your spot",
           pickLetter: 1
         },
         {
           track: "Track 4",
           timestamp: "",
-          instruction: "1st letter of the word sung at your spot",
+          instruction: "Letter sung right at your spot",
           pickLetter: 1
         }
       ],
       // Optional: which hint # (1-indexed) should also remind him of the Stage 1
       // codes he entered, in case he misplaced a paper piece. Set null to disable.
       showSavedCodesOnHint: 2,
-      // Demo: "NOEL"
+      // "NOEL"
       passcodes: ["Tk9FTA=="],
       hints: [
         "Look closely at the format of the codes printed on your Stage 1 paper pieces (X:XX). Think about what uses minutes and seconds.",
-        "Those Stage 1 codes are timestamps for Tracks 1–4 in order. Scrub to each time in the Spotify app (with synced lyrics on) and grab the word sung right there."
+        "Those Stage 1 codes are timestamps for Tracks 1–4 in order. Scrub to each time in the Spotify app and listen for the letter sung right there."
       ]
     },
     {

@@ -19,10 +19,10 @@ Replace these in `config.js` before sharing the link:
 
 | Stage | Demo Answer | Base64 Value |
 | --- | --- | --- |
-| 1 — Piece 1 (printed code / Track 1 timestamp) | `0:42` *(or `00:42`)* | `MDo0Mg==` *(or `MDA6NDI=`)* |
-| 1 — Piece 2 (printed code / Track 2 timestamp) | `1:15` *(or `01:15`)* | `MToxNQ==` *(or `MDE6MTU=`)* |
-| 1 — Piece 3 (printed code / Track 3 timestamp) | `0:58` *(or `00:58`)* | `MDo1OA==` *(or `MDA6NTg=`)* |
-| 1 — Piece 4 (printed code / Track 4 timestamp) | `1:34` *(or `01:34`)* | `MTozNA==` *(or `MDE6MzQ=`)* |
+| 1 — Piece 1 (printed code / F.U.N. Song) | `0:40` *(or `00:40`)* | `MDo0MA==` *(or `MDA6NDA=`)* |
+| 1 — Piece 2 (printed code / HOT TO GO!) | `1:40` *(or `01:40`)* | `MTo0MA==` *(or `MDE6NDA=`)* |
+| 1 — Piece 3 (printed code / Affection) | `1:09` *(or `01:09`)* | `MTowOQ==` *(or `MDE6MDk=`)* |
+| 1 — Piece 4 (printed code / Mercury) | `0:28` *(or `00:28`)* | `MDoyOA==` *(or `MDA6Mjg=`)* |
 | 1 — Final QR Code | `HOLLY` | `SE9MTFk=` |
 | 2 — Spotify Playlist | `NOEL` | `Tk9FTA==` |
 | 3 — Google Maps | `PINE` | `UElORQ==` |

@@ -707,7 +707,7 @@
           input.className = "timestamp-input";
           input.autocomplete = "off";
           input.spellcheck = false;
-          input.placeholder = "Jot down the word...";
+          input.placeholder = "Jot down the letter...";
           input.value = savedVal;
           const labelTrack = item.track || `Track ${idx + 1}`;
           input.setAttribute(
