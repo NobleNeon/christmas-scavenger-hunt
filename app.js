@@ -338,6 +338,7 @@
       el.progressLabel.textContent = `${TOTAL_STAGES} / ${TOTAL_STAGES}`;
       el.progressStageName.textContent = "Complete";
       el.progressFill.style.width = "100%";
+      el.progressTrack.setAttribute("aria-valuemax", String(TOTAL_STAGES));
       el.progressTrack.setAttribute("aria-valuenow", String(TOTAL_STAGES));
     } else {
       const stage = config.stages[state.currentStage - 1];
@@ -345,6 +346,7 @@
       el.progressLabel.textContent = `${state.currentStage} / ${TOTAL_STAGES}`;
       el.progressStageName.textContent = stage.shortLabel || stage.title;
       el.progressFill.style.width = `${pct}%`;
+      el.progressTrack.setAttribute("aria-valuemax", String(TOTAL_STAGES));
       el.progressTrack.setAttribute("aria-valuenow", String(state.currentStage));
     }
     updateTimerDisplay();
@@ -371,6 +373,7 @@
 
   function renderStage(stage) {
     const step = getStageStep(stage);
+    const isQrScanOnly = stage.type === "qr" && !step.isPiece;
 
     el.stageCard.classList.remove("is-unlocking");
     // Re-trigger subtle entrance animation
@@ -385,6 +388,8 @@
     el.stageClue.textContent = step.isPiece ? step.piece.clue : stage.clue;
 
     renderStageMedia(stage, step);
+
+    el.passcodeForm.hidden = isQrScanOnly;
 
     if (step.isPiece) {
       const pieceLabel = step.piece.label || `Piece ${step.unlockedCount + 1}`;
@@ -1712,14 +1717,21 @@
 
       window.setTimeout(() => {
         closeQrScanner();
-        el.passcodeInput.value = trimmed;
-        if (typeof el.passcodeForm.requestSubmit === "function") {
-          el.passcodeForm.requestSubmit();
-        } else {
-          el.passcodeForm.dispatchEvent(
-            new Event("submit", { bubbles: true, cancelable: true })
-          );
-        }
+        if (isTransitioning) return;
+        isTransitioning = true;
+        el.stageCard.classList.add("is-unlocking");
+        window.setTimeout(() => {
+          if (stage.id === TOTAL_STAGES) {
+            state.completedTime = Date.now();
+            state.currentStage = TOTAL_STAGES + 1;
+          } else {
+            state.currentStage += 1;
+          }
+          saveState();
+          isTransitioning = false;
+          renderView();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }, 420);
       }, 480);
       return true;
     }
@@ -1785,7 +1797,7 @@
     if (!getQrDetector() && typeof window.jsQR !== "function") {
       el.qrViewport.classList.add("is-paused");
       setQrStatus(
-        "QR decoder couldn't load (offline). Enter the passcode manually.",
+        "QR decoder couldn't load (offline). Check your connection and try again.",
         "error"
       );
       return;
@@ -1794,7 +1806,7 @@
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       el.qrViewport.classList.add("is-paused");
       setQrStatus(
-        "Live camera isn't available here — tap Scan from Photo or enter manually.",
+        "Live camera isn't available here — tap Scan from Photo below.",
         "error"
       );
       return;
@@ -1820,7 +1832,7 @@
       stopQrCamera();
       el.qrViewport.classList.add("is-paused");
       setQrStatus(
-        "Camera access was blocked. Allow camera access, tap Scan from Photo, or enter manually.",
+        "Camera access was blocked. Allow camera access or tap Scan from Photo.",
         "error"
       );
     }

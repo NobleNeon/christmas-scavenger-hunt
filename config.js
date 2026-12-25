@@ -22,18 +22,17 @@
  *   Stage 1 Piece 2: "0140" -> MDE0MA== (also "1:40", "01:40") — HOT TO GO! (O)
  *   Stage 1 Piece 3: "0028" -> MDAyOA== (also "0:28", "00:28") — Mercury (E)
  *   Stage 1 Piece 4: "0109" -> MDEwOQ== (also "1:09", "01:09") — Affection (L)
- *   Stage 1 Final:   "HOLLY"  -> SE9MTFk= (demo)
+ *   Stage 1 Final:   "HOLLY"  -> SE9MTFk= (demo — scanned via QR only)
  *   Stage 2:         "NOEL"   -> Tk9FTA==
- *   Stage 3:         "PINE"   -> UElORQ== (demo)
- *   Stage 4:         "PEANUT BUTTER" -> cGVhbnV0IGJ1dHRlcg==
+ *   Stage 3:         "PEANUT BUTTER" -> cGVhbnV0IGJ1dHRlcg==
  */
 
 const HUNT_CONFIG = {
   // General app metadata & intro screen copy
   title: "Christmas Scavenger Hunt",
-  subtitle: "Four quick clues between you and your gift.",
+  subtitle: "Three quick clues between you and your gift.",
   introNote:
-    "Set aside about 45–60 minutes. Everything runs right here on your phone with everyday apps — Spotify, Google Maps, and a quick hunt around the house. Your progress saves automatically, so you can close the tab anytime and pick up where you left off.",
+    "Set aside about 30–45 minutes. Everything runs right here on your phone with everyday apps — Spotify, your camera, and a quick hunt around the house. Your progress saves automatically, so you can close the tab anytime and pick up where you left off.",
   startButtonText: "Start Hunt",
   footerText: "Made for Christmas Day",
 
@@ -50,7 +49,7 @@ const HUNT_CONFIG = {
   ],
 
   // ---------------------------------------------------------------------------
-  // The 4 Stages
+  // The 3 Stages
   // ---------------------------------------------------------------------------
   stages: [
     {
@@ -58,7 +57,7 @@ const HUNT_CONFIG = {
       type: "qr",
       title: "QR Code Jigsaw",
       shortLabel: "QR Puzzle",
-      clue: "All pieces found! Put the QR code puzzle together on a flat surface, then scan it right here with your camera (or type the passcode manually) to unlock Stage 2.",
+      clue: "All pieces found! Put the QR code puzzle together on a flat surface, then scan it right here with your camera to unlock Stage 2.",
       inputLabel: "Passcode from the QR code",
       inputPlaceholder: "Enter QR passcode",
       // Optional clue chain: shows one close-up house photo + one code box at a time.
@@ -194,33 +193,6 @@ const HUNT_CONFIG = {
     },
     {
       id: 3,
-      type: "maps",
-      title: "Google Maps",
-      shortLabel: "Street View",
-      clue: "Tap below to drop straight into Street View on the road. Look around for the street sign or landmark nearby and enter that word as the passcode.",
-      inputLabel: "Word or number from the location",
-      inputPlaceholder: "Enter passcode",
-      // Optional live Street View embed right inside the page (no API key needed):
-      // In Google Maps Street View, click ⋮ -> Share or embed image -> Embed a map,
-      // then paste ONLY the src="https://www.google.com/maps/embed?pb=..." URL below.
-      mapsEmbedUrl: "",
-      // Optional static screenshot (leave "" to just use Street View directly).
-      mapsImagePath: "",
-      mapsImageAlt: "Street View clue screenshot",
-      // Official Street View panorama link — opens directly on the road!
-      // Swap viewpoint=LAT,LNG (and optional heading/pitch) for your real spot.
-      mapsUrl:
-        "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=45.4215,-75.6972&heading=0&pitch=0&fov=80",
-      mapsButtonText: "Open in Street View",
-      // Demo: "PINE"
-      passcodes: ["UElORQ=="],
-      hints: [
-        "Pan around and zoom in on the corner street signs or nearby building names.",
-        "You only need the single main word (no \"Street\", \"Ave\", or punctuation)."
-      ]
-    },
-    {
-      id: 4,
       type: "image_clue",
       title: "Final Clue",
       shortLabel: "Final Clue",

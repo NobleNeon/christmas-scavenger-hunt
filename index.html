@@ -26,11 +26,11 @@
     <!-- Celebratory confetti overlay (drawn on completion) -->
     <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
 
-    <!-- Sticky progress header (shown on Stages 1–4 and Final) -->
+    <!-- Sticky progress header (shown on Stages 1–3 and Final) -->
     <header id="progress-header" class="progress-header" hidden>
       <div class="progress-header__inner">
         <div class="progress-header__meta">
-          <span id="progress-label" class="progress-label">1 / 4</span>
+          <span id="progress-label" class="progress-label">1 / 3</span>
           <span id="progress-stage-name" class="progress-stage-name">QR Puzzle</span>
           <span id="elapsed-timer" class="elapsed-timer" aria-label="Elapsed time">00:00</span>
         </div>
@@ -38,7 +38,7 @@
           class="progress-track"
           role="progressbar"
           aria-valuemin="0"
-          aria-valuemax="4"
+          aria-valuemax="3"
           aria-valuenow="1"
           aria-label="Scavenger hunt progress"
         >
@@ -72,11 +72,11 @@
           <ul class="intro-meta" aria-label="What to expect">
             <li class="intro-meta__item">
               <span class="meta-dot meta-dot--gold" aria-hidden="true"></span>
-              <span>4 stages</span>
+              <span>3 stages</span>
             </li>
             <li class="intro-meta__item">
               <span class="meta-dot meta-dot--green" aria-hidden="true"></span>
-              <span>30–60 min</span>
+              <span>30–45 min</span>
             </li>
             <li class="intro-meta__item">
               <span class="meta-dot meta-dot--red" aria-hidden="true"></span>
@@ -387,7 +387,7 @@
             class="btn btn--ghost btn--small"
             data-close-qr-scanner
           >
-            Enter Manually
+            Close
           </button>
         </div>
       </div>
@@ -444,7 +444,7 @@
           </section>
 
           <section class="admin-section">
-            <h3 class="admin-section__title">Coloured Clue Cards (Stage 4)</h3>
+            <h3 class="admin-section__title">Coloured Clue Cards (Optional)</h3>
             <div class="admin-clue-form">
               <div class="admin-clue-row">
                 <div class="admin-field">
