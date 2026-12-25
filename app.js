@@ -787,32 +787,43 @@
     }
 
     if (stage.type === "maps") {
-      const imagePath = stage.mapsImagePath || "";
+      const embedUrl = String(stage.mapsEmbedUrl || "").trim();
+      const imagePath = String(stage.mapsImagePath || "").trim();
       const imageAlt = stage.mapsImageAlt || "Street View clue screenshot";
 
-      const renderPlaceholder = () => {
-        const placeholder = createEl("div", "maps-placeholder");
-        const icon = createEl("div", "maps-placeholder__icon");
-        icon.innerHTML = `
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-            <circle cx="12" cy="10" r="3"></circle>
-          </svg>
-        `;
-        const title = createEl(
-          "p",
-          "maps-placeholder__title",
-          "Street View image goes here"
-        );
-        const text = createEl("p", "maps-placeholder__text");
-        text.innerHTML = `Upload your screenshot to <code>${escapeHtml(
-          imagePath || "assets/maps-clue.jpg"
-        )}</code> and it will appear here automatically.`;
-        placeholder.append(icon, title, text);
-        return placeholder;
-      };
+      if (embedUrl) {
+        const frameWrap = createEl("div", "media-frame media-frame--maps");
+        const iframe = document.createElement("iframe");
+        iframe.src = embedUrl;
+        iframe.title = "Google Street View Clue";
+        iframe.loading = "lazy";
+        iframe.allowFullscreen = true;
+        iframe.referrerPolicy = "no-referrer-when-downgrade";
+        frameWrap.appendChild(iframe);
+        el.stageMedia.appendChild(frameWrap);
+      } else if (imagePath) {
+        const renderPlaceholder = () => {
+          const placeholder = createEl("div", "maps-placeholder");
+          const icon = createEl("div", "maps-placeholder__icon");
+          icon.innerHTML = `
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+          `;
+          const title = createEl(
+            "p",
+            "maps-placeholder__title",
+            "Street View image goes here"
+          );
+          const text = createEl("p", "maps-placeholder__text");
+          text.innerHTML = `Upload your screenshot to <code>${escapeHtml(
+            imagePath
+          )}</code> and it will appear here automatically.`;
+          placeholder.append(icon, title, text);
+          return placeholder;
+        };
 
-      if (imagePath) {
         const trigger = createEl("button", "maps-trigger");
         trigger.type = "button";
         trigger.setAttribute("aria-label", "Tap to zoom Street View screenshot");
@@ -832,14 +843,30 @@
         trigger.append(img, badge);
         el.stageMedia.appendChild(trigger);
       } else {
-        el.stageMedia.appendChild(renderPlaceholder());
+        const card = createEl("div", "qr-visual");
+        const iconWrap = createEl("div", "maps-placeholder__icon");
+        iconWrap.style.margin = "0";
+        iconWrap.style.flexShrink = "0";
+        iconWrap.innerHTML = `
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+        `;
+        const text = createEl(
+          "p",
+          "qr-visual__text",
+          "Opens straight into Street View on the road — drag to look around and zoom in on the signs."
+        );
+        card.append(iconWrap, text);
+        el.stageMedia.appendChild(card);
       }
 
       if (stage.mapsUrl) {
         const link = createEl(
           "a",
-          "btn btn--secondary btn--media",
-          "Open in Google Maps"
+          "btn btn--primary btn--media",
+          stage.mapsButtonText || "Open in Street View"
         );
         link.href = stage.mapsUrl;
         link.target = "_blank";

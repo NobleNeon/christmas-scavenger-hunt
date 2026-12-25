@@ -197,18 +197,25 @@ const HUNT_CONFIG = {
       type: "maps",
       title: "Google Maps",
       shortLabel: "Street View",
-      clue: "Recognize this spot? Tap the image to zoom in, or jump into Google Maps to look around. Find the name of the street sign or landmark nearby and enter that word as the passcode.",
+      clue: "Tap below to drop straight into Street View on the road. Look around for the street sign or landmark nearby and enter that word as the passcode.",
       inputLabel: "Word or number from the location",
       inputPlaceholder: "Enter passcode",
-      // Upload your screenshot to assets/maps-clue.jpg (a clean placeholder card
-      // displays automatically if the file isn't uploaded yet).
-      mapsImagePath: "assets/maps-clue.jpg",
+      // Optional live Street View embed right inside the page (no API key needed):
+      // In Google Maps Street View, click ⋮ -> Share or embed image -> Embed a map,
+      // then paste ONLY the src="https://www.google.com/maps/embed?pb=..." URL below.
+      mapsEmbedUrl: "",
+      // Optional static screenshot (leave "" to just use Street View directly).
+      mapsImagePath: "",
       mapsImageAlt: "Street View clue screenshot",
-      mapsUrl: "https://maps.google.com/?q=45.4215,-75.6972",
+      // Official Street View panorama link — opens directly on the road!
+      // Swap viewpoint=LAT,LNG (and optional heading/pitch) for your real spot.
+      mapsUrl:
+        "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=45.4215,-75.6972&heading=0&pitch=0&fov=80",
+      mapsButtonText: "Open in Street View",
       // Demo: "PINE"
       passcodes: ["UElORQ=="],
       hints: [
-        "Pay attention to the building colors and corner street signs — they narrow down the block quickly.",
+        "Pan around and zoom in on the corner street signs or nearby building names.",
         "You only need the single main word (no \"Street\", \"Ave\", or punctuation)."
       ]
     },

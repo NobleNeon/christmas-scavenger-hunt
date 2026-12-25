@@ -55,7 +55,7 @@ Open `config.js` and update:
    Paste the output into that stage's `passcodes` array (you can include multiple accepted answers if helpful).
 4. **Media Links & Embeds:**
    - **Stage 2 (Spotify):** Update `spotifyUrl` with your playlist share link (for `spotifyEmbedUrl`, replace `/playlist/` with `/embed/playlist/`). In `timestampClues`, leave `timestamp: ""` so the twist stays hidden — he has to figure out that his Stage 1 paper codes are the timestamps! (If he reveals Hint 2, the app also reminds him of the Stage 1 codes he typed in case he lost a scrap of paper; set `showSavedCodesOnHint: null` to turn that off.) Set `pickLetter` to `1` (first letter), `2` (second), `-1` (last), or `null` to skip letter extraction.
-   - **Stage 3 (Google Maps):** Save your Street View screenshot to `assets/maps-clue.jpg` (or change `mapsImagePath`) and update `mapsUrl` with your map link.
+   - **Stage 3 (Google Maps):** `mapsUrl` uses the official `map_action=pano` Street View link so tapping **Open in Street View** drops him straight onto the road (just swap `viewpoint=LAT,LNG` for your real coordinates). Optionally paste a Street View embed `src` URL into `mapsEmbedUrl` to show it live inside the page, or set `mapsImagePath` for a static screenshot.
    - **Stage 4 (Final Clue):** Displays `assets/final-clue.jpg` uncropped and tappable to zoom (with no built-in filter button so he has to turn on a red color filter himself). Update `imagePath` or `passcodes` in `config.js` to swap it anytime.
 5. **Final Gift Reveal:** Edit `finalReveal.locationTitle`, `finalReveal.locationDetails`, and optionally drop a photo at `assets/final-gift.jpg` (or set `imagePath: ""` to hide it).
 
