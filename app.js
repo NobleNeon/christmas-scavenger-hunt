@@ -478,7 +478,67 @@
 
         el.stageMedia.appendChild(tracker);
 
-        if (!step.isPiece) {
+        if (step.isPiece) {
+          const pieceImagePath = step.piece.imagePath || "";
+          const pieceLabel = step.piece.label || `Piece ${step.unlockedCount + 1}`;
+          const pieceImageAlt =
+            step.piece.imageAlt || `Close-up photo clue for ${pieceLabel}`;
+
+          const renderPiecePlaceholder = () => {
+            const placeholder = createEl("div", "maps-placeholder");
+            const icon = createEl("div", "maps-placeholder__icon");
+            icon.innerHTML = `
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+            `;
+            const title = createEl(
+              "p",
+              "maps-placeholder__title",
+              `${pieceLabel} close-up photo goes here`
+            );
+            const text = createEl("p", "maps-placeholder__text");
+            text.innerHTML = `Upload your photo to <code>${escapeHtml(
+              pieceImagePath || `assets/stage1-spot-${step.unlockedCount + 1}.jpg`
+            )}</code> and it will appear here automatically.`;
+            placeholder.append(icon, title, text);
+            return placeholder;
+          };
+
+          if (pieceImagePath) {
+            const trigger = createEl("button", "clue-image-trigger");
+            trigger.type = "button";
+            trigger.setAttribute(
+              "aria-label",
+              `Tap to zoom ${pieceLabel} photo clue`
+            );
+
+            const img = document.createElement("img");
+            img.className = "clue-image clue-image--piece";
+            img.src = pieceImagePath;
+            img.alt = pieceImageAlt;
+
+            const caption = createEl(
+              "span",
+              "clue-image-caption",
+              "Tap image to zoom"
+            );
+
+            img.addEventListener("error", () => {
+              trigger.replaceWith(renderPiecePlaceholder());
+            });
+
+            trigger.addEventListener("click", () =>
+              openLightbox(pieceImagePath, pieceImageAlt)
+            );
+            trigger.append(img, caption);
+            el.stageMedia.appendChild(trigger);
+          } else {
+            el.stageMedia.appendChild(renderPiecePlaceholder());
+          }
+        } else {
           const box = createEl("div", "qr-visual qr-visual--complete");
           const iconWrap = createEl("div", "qr-visual__icon");
           iconWrap.innerHTML = `

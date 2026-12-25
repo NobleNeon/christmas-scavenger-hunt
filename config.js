@@ -61,60 +61,69 @@ const HUNT_CONFIG = {
       clue: "All pieces found! Put the QR code puzzle together on a flat surface, then scan it right here with your camera (or type the passcode manually) to unlock Stage 2.",
       inputLabel: "Passcode from the QR code",
       inputPlaceholder: "Enter QR passcode",
-      // Optional clue chain: each printed piece has a step code that unlocks the next clue.
+      // Optional clue chain: shows one close-up house photo + one code box at a time.
+      // Upload your real close-up photos to assets/stage1-spot-1.jpg ... (clean
+      // placeholder cards show automatically until you drop them in).
       // TWIST: Set each piece's step code to the matching Stage 2 Spotify timestamp
-      // (e.g. "0:42", "1:15", "0:58", "1:34") — keep the wording generic so he figures
-      // out later that they're timestamps!
+      // (e.g. "0:42", "1:15", "0:58", "1:34") — written on the paper piece with the QR bit!
       pieces: [
         {
           id: 1,
           label: "Piece 1",
-          clue: "Start where your mornings begin — check near the mugs or the coffee maker for the first QR piece and the code written on it.",
+          clue: "Find the spot in this close-up photo around the house. Grab the QR piece hidden there and enter the code written on the paper to unlock the next photo.",
+          imagePath: "assets/stage1-spot-1.jpg",
+          imageAlt: "Close-up photo clue for Piece 1",
           inputLabel: "Code from Piece 1",
           inputPlaceholder: "Enter code",
           // Demo: "0:42" or "00:42"
           passcodes: ["MDo0Mg==", "MDA6NDI="],
           hints: [
-            "Open the cabinet right above the kettle or coffee maker.",
-            "Look behind the mug you use most often."
+            "Tap the photo to zoom in and look closely at the textures, edges, or colors.",
+            "Replace this hint in config.js with a quick nudge for Piece 1's room."
           ]
         },
         {
           id: 2,
           label: "Piece 2",
-          clue: "Nice find. Hold onto that piece and its code — next, look where everyone drops their jackets, scarves, or keys on the way in.",
+          clue: "Nice find. Hold onto that piece and its code — here's your next close-up photo.",
+          imagePath: "assets/stage1-spot-2.jpg",
+          imageAlt: "Close-up photo clue for Piece 2",
           inputLabel: "Code from Piece 2",
           inputPlaceholder: "Enter code",
           // Demo: "1:15" or "01:15"
           passcodes: ["MToxNQ==", "MDE6MTU="],
           hints: [
-            "Check near the front entryway closet or coat hooks.",
-            "Try peeking inside a winter coat pocket or behind the hooks."
+            "Tap the photo to zoom in and check the lighting or background angles.",
+            "Replace this hint in config.js with a quick nudge for Piece 2's room."
           ]
         },
         {
           id: 3,
           label: "Piece 3",
-          clue: "Two down! Your next piece is tucked somewhere quiet, surrounded by pages and spines.",
+          clue: "Two down! Track down this next close-up spot around the house.",
+          imagePath: "assets/stage1-spot-3.jpg",
+          imageAlt: "Close-up photo clue for Piece 3",
           inputLabel: "Code from Piece 3",
           inputPlaceholder: "Enter code",
           // Demo: "0:58" or "00:58"
           passcodes: ["MDo1OA==", "MDA6NTg="],
           hints: [
-            "Head over to the bookshelf or nightstand stack.",
-            "Check between the larger hardcovers on the middle shelf."
+            "Think about everyday spots you walk past without really looking closely.",
+            "Replace this hint in config.js with a quick nudge for Piece 3's room."
           ]
         },
         {
           id: 4,
           label: "Piece 4",
-          clue: "Last piece! Look close to the softest light in the living room — right near a lamp or side table.",
+          clue: "Last piece! Find the spot in this final close-up photo and enter its code.",
+          imagePath: "assets/stage1-spot-4.jpg",
+          imageAlt: "Close-up photo clue for Piece 4",
           inputLabel: "Code from Piece 4",
           inputPlaceholder: "Enter code",
           // Demo: "1:34" or "01:34"
           passcodes: ["MTozNA==", "MDE6MzQ="],
           hints: [
-            "Check underneath the lamp base or inside the side-table drawer."
+            "Replace this hint in config.js with a quick nudge for Piece 4's room."
           ]
         }
       ],

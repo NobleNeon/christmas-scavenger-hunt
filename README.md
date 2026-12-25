@@ -8,7 +8,7 @@ A mobile-first, interactive 4-stage Christmas scavenger hunt built with pure HTM
 - `styles.css` — Dark-mode festive theme with sticky progress bar and mobile-friendly controls
 - `config.js` — **Single place to edit all clues, titles, links, hints, and passcodes**
 - `app.js` — State persistence (`localStorage`), timer, passcode checking, progressive hints, and confetti
-- `assets/` — Place `maps-clue.jpg`, `final-clue.jpg`, and optional `final-gift.jpg` here
+- `assets/` — Place `stage1-spot-1.jpg`…`stage1-spot-4.jpg`, `maps-clue.jpg`, `final-clue.jpg`, and optional `final-gift.jpg` here
 - `print-stage4-clues.html` — Optional printable generator for camouflaged Red/Cyan clue cards
 
 ---
@@ -38,7 +38,7 @@ Open `config.js` and update:
 
 1. **Title & Intro Copy** — `title`, `subtitle`, `introNote`, `startButtonText`, and `footerText`.
 2. **Clues & Hints** — For each stage (`1` to `4`), edit `title`, `clue`, and the `hints` array (add 1 or more progressive hints).
-   - **Stage 1 → Stage 2 Twist (`pieces`):** Each printed QR piece carries a step code that doubles as a **Spotify timestamp** for Stage 2 (e.g. `0:42`). Enter those Base64-encoded timestamps in Stage 1's `pieces[].passcodes` (include both `"0:42"` and `"00:42"` for times under a minute). Add or remove pieces as needed — once all pieces are found, he can tap **Scan QR Code** to scan the assembled QR code directly in the browser with his camera (works on iOS & Android, with a **Scan from Photo** fallback and manual passcode input). Make the QR code encode the exact Stage 1 passcode text (e.g. `HOLLY`).
+   - **Stage 1 → Stage 2 Twist (`pieces`):** Shows **one close-up house photo** (`assets/stage1-spot-1.jpg` … `stage1-spot-4.jpg`) and **one code box** at a time. Each printed QR piece carries a step code that doubles as a **Spotify timestamp** for Stage 2 (e.g. `0:42`). Enter those Base64-encoded timestamps in Stage 1's `pieces[].passcodes` (include both `"0:42"` and `"00:42"` for times under a minute). Once all pieces are found, he can tap **Scan QR Code** to scan the assembled QR code directly in the browser with his camera (works on iOS & Android, with a **Scan from Photo** fallback and manual passcode input). Make the QR code encode the exact Stage 1 passcode text (e.g. `HOLLY`).
 3. **Passcodes (Base64 encoded)** — Encode your real answers so they aren't sitting in plain text in the source:
    - **Browser Console (F12):**
      ```js

@@ -2194,6 +2194,11 @@ body {
   object-fit: contain;
 }
 
+.clue-image--piece {
+  max-height: 360px;
+  background: #0d1014;
+}
+
 .clue-image-caption {
   display: block;
   padding: 7px 12px;
