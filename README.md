@@ -19,10 +19,10 @@ Replace these in `config.js` before sharing the link:
 
 | Stage | Demo Answer | Base64 Value |
 | --- | --- | --- |
-| 1 — Piece 1 (printed code / F.U.N. Song) | `0:40` *(or `00:40`)* | `MDo0MA==` *(or `MDA6NDA=`)* |
-| 1 — Piece 2 (printed code / HOT TO GO!) | `1:40` *(or `01:40`)* | `MTo0MA==` *(or `MDE6NDA=`)* |
-| 1 — Piece 3 (printed code / Mercury) | `0:28` *(or `00:28`)* | `MDoyOA==` *(or `MDA6Mjg=`)* |
-| 1 — Piece 4 (printed code / Affection) | `1:09` *(or `01:09`)* | `MTowOQ==` *(or `MDE6MDk=`)* |
+| 1 — Piece 1 (printed code / F.U.N. Song) | `0040` *(also `0:40`, `00:40`)* | `MDA0MA==` |
+| 1 — Piece 2 (printed code / HOT TO GO!) | `0140` *(also `1:40`, `01:40`)* | `MDE0MA==` |
+| 1 — Piece 3 (printed code / Mercury) | `0028` *(also `0:28`, `00:28`)* | `MDAyOA==` |
+| 1 — Piece 4 (printed code / Affection) | `0109` *(also `1:09`, `01:09`)* | `MDEwOQ==` |
 | 1 — Final QR Code | `HOLLY` | `SE9MTFk=` |
 | 2 — Spotify Playlist | `NOEL` | `Tk9FTA==` |
 | 3 — Google Maps | `PINE` | `UElORQ==` |

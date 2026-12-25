@@ -18,10 +18,10 @@
  *     [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("my answer"))
  *
  * Passcodes currently set below:
- *   Stage 1 Piece 1: "0:40"   -> MDo0MA== (also "00:40" -> MDA6NDA=) — F.U.N. Song (N)
- *   Stage 1 Piece 2: "1:40"   -> MTo0MA== (also "01:40" -> MDE6NDA=) — HOT TO GO! (O)
- *   Stage 1 Piece 3: "0:28"   -> MDoyOA== (also "00:28" -> MDA6Mjg=) — Mercury (E)
- *   Stage 1 Piece 4: "1:09"   -> MTowOQ== (also "01:09" -> MDE6MDk=) — Affection (L)
+ *   Stage 1 Piece 1: "0040" -> MDA0MA== (also "0:40", "00:40") — F.U.N. Song (N)
+ *   Stage 1 Piece 2: "0140" -> MDE0MA== (also "1:40", "01:40") — HOT TO GO! (O)
+ *   Stage 1 Piece 3: "0028" -> MDAyOA== (also "0:28", "00:28") — Mercury (E)
+ *   Stage 1 Piece 4: "0109" -> MDEwOQ== (also "1:09", "01:09") — Affection (L)
  *   Stage 1 Final:   "HOLLY"  -> SE9MTFk= (demo)
  *   Stage 2:         "NOEL"   -> Tk9FTA==
  *   Stage 3:         "PINE"   -> UElORQ== (demo)
@@ -75,8 +75,8 @@ const HUNT_CONFIG = {
           imageAlt: "Close-up photo clue for Piece 1",
           inputLabel: "Code from Piece 1",
           inputPlaceholder: "Enter code",
-          // "0:40" or "00:40" — F.U.N. Song (SpongeBob SquarePants) -> N
-          passcodes: ["MDo0MA==", "MDA6NDA="],
+          // "0040" (also accepts "0:40" / "00:40") — F.U.N. Song (SpongeBob SquarePants) -> N
+          passcodes: ["MDA0MA==", "MDo0MA==", "MDA6NDA="],
           hints: [
             "Tap the photo to zoom in and look closely at the textures, edges, or colors.",
             "Replace this hint in config.js with a quick nudge for Piece 1's room."
@@ -90,8 +90,8 @@ const HUNT_CONFIG = {
           imageAlt: "Close-up photo clue for Piece 2",
           inputLabel: "Code from Piece 2",
           inputPlaceholder: "Enter code",
-          // "1:40" or "01:40" — HOT TO GO! (Chappell Roan) -> O
-          passcodes: ["MTo0MA==", "MDE6NDA="],
+          // "0140" (also accepts "1:40" / "01:40") — HOT TO GO! (Chappell Roan) -> O
+          passcodes: ["MDE0MA==", "MTo0MA==", "MDE6NDA="],
           hints: [
             "Tap the photo to zoom in and check the lighting or background angles.",
             "Replace this hint in config.js with a quick nudge for Piece 2's room."
@@ -105,8 +105,8 @@ const HUNT_CONFIG = {
           imageAlt: "Close-up photo clue for Piece 3",
           inputLabel: "Code from Piece 3",
           inputPlaceholder: "Enter code",
-          // "0:28" or "00:28" — Mercury (chandol) -> E
-          passcodes: ["MDoyOA==", "MDA6Mjg="],
+          // "0028" (also accepts "0:28" / "00:28") — Mercury (chandol) -> E
+          passcodes: ["MDAyOA==", "MDoyOA==", "MDA6Mjg="],
           hints: [
             "Think about everyday spots you walk past without really looking closely.",
             "Replace this hint in config.js with a quick nudge for Piece 3's room."
@@ -120,8 +120,8 @@ const HUNT_CONFIG = {
           imageAlt: "Close-up photo clue for Piece 4",
           inputLabel: "Code from Piece 4",
           inputPlaceholder: "Enter code",
-          // "1:09" or "01:09" — Affection (BoyWithUke) -> L
-          passcodes: ["MTowOQ==", "MDE6MDk="],
+          // "0109" (also accepts "1:09" / "01:09") — Affection (BoyWithUke) -> L
+          passcodes: ["MDEwOQ==", "MTowOQ==", "MDE6MDk="],
           hints: [
             "Replace this hint in config.js with a quick nudge for Piece 4's room."
           ]
@@ -188,8 +188,8 @@ const HUNT_CONFIG = {
       // "NOEL"
       passcodes: ["Tk9FTA=="],
       hints: [
-        "Look closely at the format of the codes printed on your Stage 1 paper pieces (X:XX). Think about what uses minutes and seconds.",
-        "Those Stage 1 codes are timestamps for Tracks 1–4 in order. Scrub to each time in the Spotify app and listen for the letter sung right there."
+        "Look closely at those 4-digit codes printed on your Stage 1 paper pieces. Try splitting them in the middle with a colon — what uses minutes and seconds?",
+        "Those Stage 1 codes are timestamps (MM:SS) for Tracks 1–4 in order. Scrub to each time in the Spotify app and listen for the letter sung right there."
       ]
     },
     {
