@@ -197,13 +197,13 @@ const HUNT_CONFIG = {
   finalReveal: {
     heading: "Merry Christmas!",
     subheading: "You solved every clue.",
-    locationLabel: "Final Gift Location",
-    locationTitle: "Hall Closet — Top Shelf",
+    locationLabel: "One Last Riddle",
+    locationTitle: "Where's Your Gift?",
     locationDetails:
-      "Look behind the extra winter blankets on the top left shelf. There's a dark green bag tucked in the corner with your name on it.",
+      "I wait in the dark till the rain falls inside,\nthen wrap up your shoulders with nothing to hide.\nOpen my door where the soft stacks rest —\ndig through the folds to finish the quest.",
     // Optional photo of the hiding spot or gift teaser.
     // Put an image at assets/final-gift.jpg to show it, or leave empty "" to hide.
-    imagePath: "assets/final-gift.jpg",
+    imagePath: "",
     imageAlt: "Final gift hiding spot"
   }
 };
