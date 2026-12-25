@@ -25,7 +25,7 @@
  *   Stage 1 Final:   "HOLLY"  -> SE9MTFk=
  *   Stage 2:         "NOEL"   -> Tk9FTA==
  *   Stage 3:         "PINE"   -> UElORQ==
- *   Stage 4:         "SLEIGH" -> U0xFSUdI
+ *   Stage 4:         "PEANUT BUTTER" -> cGVhbnV0IGJ1dHRlcg==
  */
 
 const HUNT_CONFIG = {
@@ -205,67 +205,21 @@ const HUNT_CONFIG = {
     },
     {
       id: 4,
-      type: "cipher_vault",
-      title: "The Hidden Lock",
-      shortLabel: "Final Lock",
-      clue: "One last hunt around the house. Each close-up photo below matches a hidden spot with a printed clue card. Use the Color Light tool in a dim room to uncover the letter hidden on each card, enter all six below, then spin the Letter Shifter with the right key to unlock the final passcode.",
+      type: "image_clue",
+      title: "Final Clue",
+      shortLabel: "Final Clue",
+      clue: "Look closely at the image below — the final passcode is hidden right inside it. Tap the image to zoom in if you need a better look, figure out what it says, and enter it below to finish.",
       inputLabel: "Final passcode",
       inputPlaceholder: "Enter final passcode",
-      // Upload your close-up/weird-angle photos to assets/final-spot-1.jpg ...
-      // (Clean placeholder cards display automatically until you upload them.)
-      // Use print-stage4-clues.html to generate matching camouflaged color-filter cards!
-      //
-      // Demo card letters (for final passcode "SLEIGH" shifted forward by +6):
-      //   Stage 1 Piece 1 code = "0:42" -> 0 + 4 + 2 = 6 (shift key!)
-      //   Encrypted cards: Y, R, K, O, M, N  --shift back 6-->  S, L, E, I, G, H
-      photoClues: [
-        {
-          id: 1,
-          label: "Spot 1",
-          hint: "Photo clue",
-          imagePath: "assets/final-spot-1.jpg"
-        },
-        {
-          id: 2,
-          label: "Spot 2",
-          hint: "Photo clue",
-          imagePath: "assets/final-spot-2.jpg"
-        },
-        {
-          id: 3,
-          label: "Spot 3",
-          hint: "Photo clue",
-          imagePath: "assets/final-spot-3.jpg"
-        },
-        {
-          id: 4,
-          label: "Spot 4",
-          hint: "Photo clue",
-          imagePath: "assets/final-spot-4.jpg"
-        },
-        {
-          id: 5,
-          label: "Spot 5",
-          hint: "Photo clue",
-          imagePath: "assets/final-spot-5.jpg"
-        },
-        {
-          id: 6,
-          label: "Spot 6",
-          hint: "Photo clue",
-          imagePath: "assets/final-spot-6.jpg"
-        }
-      ],
-      // Optional: which hint # (1-indexed) should show his saved Stage 1 Piece 1 code
-      // as a callback reminder (set null to disable).
-      showSavedCodesOnHint: 3,
-      savedCodesMode: "piece1",
-      // Demo: "SLEIGH"
-      passcodes: ["U0xFSUdI"],
+      imagePath: "assets/final-clue.jpg",
+      imageAlt: "Hidden final clue image",
+      // Base64-encoded accepted answers (case-insensitive, trimmed):
+      // "peanut butter" -> cGVhbnV0IGJ1dHRlcg==
+      // "peanutbutter"  -> cGVhbnV0YnV0dGVy
+      passcodes: ["cGVhbnV0IGJ1dHRlcg==", "cGVhbnV0YnV0dGVy"],
       hints: [
-        "Turn screen brightness to max and dim the room lights: cyan/blue hidden ink turns dark under the Red light, and red/magenta ink turns dark under the Cyan light.",
-        "The letters look like gibberish because each one was shifted forward in the alphabet. Your shift key comes from Stage 1 — look back at Piece 1's code (X:XX).",
-        "Add the digits of your Stage 1 Piece 1 code together (for example, 0:42 → 0 + 4 + 2 = 6), then set the Letter Shifter to shift back by that number."
+        "Don't just squint at the image — try filtering out the cyan and green noise.",
+        "Turn on a red color filter (for example, your phone's Accessibility → Color Filters, or hold a red tint over the screen) to read the two hidden words."
       ]
     }
   ],

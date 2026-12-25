@@ -2161,6 +2161,50 @@ body {
   border-top: 1px solid var(--border);
 }
 
+/* Single Image Clue (Stage 4) */
+.clue-image-trigger {
+  appearance: none;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: #0d1014;
+  cursor: pointer;
+  position: relative;
+  display: block;
+  transition: border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.clue-image-trigger:hover,
+.clue-image-trigger:focus-visible {
+  border-color: var(--accent-gold);
+  outline: none;
+}
+
+.clue-image-trigger:active {
+  transform: scale(0.99);
+}
+
+.clue-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.clue-image-caption {
+  display: block;
+  padding: 7px 12px;
+  text-align: right;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--surface-subtle);
+  border-top: 1px solid var(--border);
+}
+
 /* Narrow phone tweaks */
 @media (max-width: 420px) {
   .input-group {

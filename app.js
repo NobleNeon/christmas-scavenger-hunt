@@ -1207,6 +1207,50 @@
       return;
     }
 
+    if (stage.type === "image_clue") {
+      const imagePath = stage.imagePath || "";
+      const imageAlt = stage.imageAlt || "Hidden clue image";
+
+      const renderPlaceholder = () => {
+        const placeholder = createEl("div", "maps-placeholder");
+        const title = createEl(
+          "p",
+          "maps-placeholder__title",
+          "Final clue image goes here"
+        );
+        const text = createEl("p", "maps-placeholder__text");
+        text.innerHTML = `Upload your image to <code>${escapeHtml(
+          imagePath || "assets/final-clue.jpg"
+        )}</code> and it will appear here automatically.`;
+        placeholder.append(title, text);
+        return placeholder;
+      };
+
+      if (imagePath) {
+        const trigger = createEl("button", "clue-image-trigger");
+        trigger.type = "button";
+        trigger.setAttribute("aria-label", "Tap to zoom final clue image");
+
+        const img = document.createElement("img");
+        img.className = "clue-image";
+        img.src = imagePath;
+        img.alt = imageAlt;
+
+        const badge = createEl("span", "clue-image-caption", "Tap image to zoom");
+
+        img.addEventListener("error", () => {
+          trigger.replaceWith(renderPlaceholder());
+        });
+
+        trigger.addEventListener("click", () => openLightbox(imagePath, imageAlt));
+        trigger.append(img, badge);
+        el.stageMedia.appendChild(trigger);
+      } else {
+        el.stageMedia.appendChild(renderPlaceholder());
+      }
+      return;
+    }
+
     el.stageMedia.hidden = true;
   }
 
