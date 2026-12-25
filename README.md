@@ -70,4 +70,6 @@ Open `config.js` and update:
 5. Wait ~1 minute and refresh the Pages settings page — GitHub will display your live URL:
    `https://<your-username>.github.io/<repo-name>/`
 
-> **Tip:** To clear test progress on your phone, tap **Reset** in the footer and confirm.
+> **Tips:**
+> - To clear test progress on your phone, tap **Reset** in the footer and confirm.
+> - Tap **Admin** in the footer (passcode configured via `adminPasscode` in `config.js`) to jump straight to any stage/piece or download the Stage 4 coloured clue cards as a PNG. Set `adminPasscode: ""` to hide the Admin link completely.

@@ -37,6 +37,10 @@ const HUNT_CONFIG = {
   startButtonText: "Start Hunt",
   footerText: "Made for Christmas Day",
 
+  // Optional Admin Panel passcode (Base64-encoded; set to "" to hide the Admin link).
+  // Current passcode: "4269" -> "NDI2OQ=="
+  adminPasscode: "NDI2OQ==",
+
   // Optional casual messages shown when an answer is wrong
   wrongAnswerMessages: [
     "Nope, try again.",

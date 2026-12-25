@@ -199,7 +199,10 @@
 
     <footer class="app-footer">
       <span id="footer-text" class="footer-text">Made for Christmas Day</span>
-      <button id="reset-link" type="button" class="footer-reset">Reset</button>
+      <div class="footer-actions">
+        <button id="admin-link" type="button" class="footer-reset" hidden>Admin</button>
+        <button id="reset-link" type="button" class="footer-reset">Reset</button>
+      </div>
     </footer>
 
     <!-- Lightbox modal for tappable/zoomable Maps image -->
@@ -386,6 +389,119 @@
           >
             Enter Manually
           </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Panel Modal (passcode-gated) -->
+    <div
+      id="admin-modal"
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="admin-modal-title"
+      hidden
+    >
+      <div class="modal__backdrop" data-close-admin></div>
+      <div class="modal__content modal__content--admin">
+        <div class="scanner-header">
+          <h2 id="admin-modal-title" class="scanner-title">Admin Panel</h2>
+          <button
+            id="admin-close"
+            type="button"
+            class="icon-button"
+            aria-label="Close admin panel"
+            data-close-admin
+          >
+            &times;
+          </button>
+        </div>
+
+        <!-- Locked View -->
+        <form id="admin-login-form" class="admin-login-form" novalidate>
+          <label for="admin-passcode-input" class="input-label">
+            Admin passcode
+          </label>
+          <div id="admin-input-group" class="input-group">
+            <input
+              id="admin-passcode-input"
+              type="password"
+              inputmode="numeric"
+              class="text-input"
+              autocomplete="off"
+              placeholder="Enter passcode"
+            />
+            <button type="submit" class="btn btn--primary">Unlock</button>
+          </div>
+          <p id="admin-feedback" class="feedback-message" role="alert" aria-live="polite"></p>
+        </form>
+
+        <!-- Unlocked View -->
+        <div id="admin-controls" class="admin-controls" hidden>
+          <section class="admin-section">
+            <h3 class="admin-section__title">Skip to any step</h3>
+            <div id="admin-jump-grid" class="admin-jump-grid"></div>
+          </section>
+
+          <section class="admin-section">
+            <h3 class="admin-section__title">Coloured Clue Cards (Stage 4)</h3>
+            <div class="admin-clue-form">
+              <div class="admin-clue-row">
+                <div class="admin-field">
+                  <label for="admin-clue-word">Final Passcode</label>
+                  <input
+                    id="admin-clue-word"
+                    type="text"
+                    class="admin-input"
+                    maxlength="12"
+                    value="SLEIGH"
+                    placeholder="e.g. SLEIGH"
+                  />
+                </div>
+                <div class="admin-field admin-field--narrow">
+                  <label for="admin-clue-shift">Shift Key</label>
+                  <input
+                    id="admin-clue-shift"
+                    type="number"
+                    class="admin-input"
+                    min="0"
+                    max="25"
+                    value="6"
+                  />
+                </div>
+              </div>
+              <div class="admin-field">
+                <label for="admin-clue-mode">Color Filter Mode</label>
+                <select id="admin-clue-mode" class="admin-input">
+                  <option value="red">Red Light reveals Cyan letter</option>
+                  <option value="cyan">Cyan Light reveals Red letter</option>
+                  <option value="mix">Alternate Red &amp; Cyan cards</option>
+                </select>
+              </div>
+              <button
+                id="admin-download-png"
+                type="button"
+                class="btn btn--primary btn--small btn--full"
+              >
+                Download Clue Cards (PNG)
+              </button>
+              <a
+                href="print-stage4-clues.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn--secondary btn--small btn--full"
+              >
+                Open Full Print Generator
+              </a>
+              <p id="admin-download-status" class="admin-hint"></p>
+            </div>
+          </section>
+
+          <div class="admin-footer">
+            <button id="admin-lock-btn" type="button" class="btn btn--ghost btn--small">
+              Lock Admin
+            </button>
+          </div>
         </div>
       </div>
     </div>

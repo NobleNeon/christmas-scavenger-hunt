@@ -86,8 +86,25 @@
     qrStatus: document.getElementById("qr-status"),
     qrFileInput: document.getElementById("qr-file-input"),
 
+    adminLink: document.getElementById("admin-link"),
+    adminModal: document.getElementById("admin-modal"),
+    adminLoginForm: document.getElementById("admin-login-form"),
+    adminPasscodeInput: document.getElementById("admin-passcode-input"),
+    adminInputGroup: document.getElementById("admin-input-group"),
+    adminFeedback: document.getElementById("admin-feedback"),
+    adminControls: document.getElementById("admin-controls"),
+    adminJumpGrid: document.getElementById("admin-jump-grid"),
+    adminClueWord: document.getElementById("admin-clue-word"),
+    adminClueShift: document.getElementById("admin-clue-shift"),
+    adminClueMode: document.getElementById("admin-clue-mode"),
+    adminDownloadPng: document.getElementById("admin-download-png"),
+    adminDownloadStatus: document.getElementById("admin-download-status"),
+    adminLockBtn: document.getElementById("admin-lock-btn"),
+
     confettiCanvas: document.getElementById("confetti-canvas")
   };
+
+  const ADMIN_SESSION_KEY = "christmas_hunt_admin_unlocked_v1";
 
   let state = loadState();
   let timerIntervalId = null;
@@ -305,6 +322,9 @@
     el.introNote.textContent = config.introNote || "";
     el.startButton.textContent = config.startButtonText || "Start";
     el.footerText.textContent = config.footerText || "";
+    if (el.adminLink) {
+      el.adminLink.hidden = !String(config.adminPasscode || "").trim();
+    }
   }
 
   function updateProgressHeader() {
@@ -1716,6 +1736,341 @@
     }
   }
 
+  // ---------------------------------------------------------------------------
+  // Admin Panel (passcode-gated jump controls + coloured clue PNG download)
+  // ---------------------------------------------------------------------------
+  function isAdminUnlocked() {
+    try {
+      return sessionStorage.getItem(ADMIN_SESSION_KEY) === "1";
+    } catch {
+      return false;
+    }
+  }
+
+  function setAdminUnlocked(unlocked) {
+    try {
+      if (unlocked) {
+        sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
+      } else {
+        sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  function verifyAdminPasscode(rawInput) {
+    const encoded = String(config.adminPasscode || "").trim();
+    if (!encoded) return false;
+    return normalizeAnswer(rawInput) === normalizeAnswer(decodeBase64(encoded));
+  }
+
+  function jumpToStep(stageNum, pieceCount) {
+    stopConfetti();
+    if (stageNum === 0) {
+      state.currentStage = 0;
+      state.startTime = null;
+      state.completedTime = null;
+    } else if (stageNum > TOTAL_STAGES) {
+      if (!state.startTime) state.startTime = Date.now() - 60000;
+      state.completedTime = Date.now();
+      state.currentStage = TOTAL_STAGES + 1;
+    } else {
+      if (!state.startTime) state.startTime = Date.now();
+      state.completedTime = null;
+      state.currentStage = stageNum;
+      if (typeof pieceCount === "number") {
+        state.stagePieces[stageNum] = pieceCount;
+      }
+    }
+    saveState();
+    closeAdminModal();
+    renderView();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function renderAdminJumpGrid() {
+    if (!el.adminJumpGrid) return;
+    el.adminJumpGrid.innerHTML = "";
+
+    const addJumpBtn = (label, stageNum, pieceCount) => {
+      const btn = createEl("button", "admin-jump-btn", label);
+      btn.type = "button";
+
+      let isCurrent = false;
+      if (stageNum === 0 && state.currentStage === 0) {
+        isCurrent = true;
+      } else if (stageNum > TOTAL_STAGES && state.currentStage > TOTAL_STAGES) {
+        isCurrent = true;
+      } else if (stageNum === state.currentStage) {
+        if (typeof pieceCount === "number") {
+          const curPieces = Number(state.stagePieces[stageNum]) || 0;
+          isCurrent = curPieces === pieceCount;
+        } else {
+          isCurrent = true;
+        }
+      }
+      if (isCurrent) btn.classList.add("is-current");
+
+      btn.addEventListener("click", () => jumpToStep(stageNum, pieceCount));
+      el.adminJumpGrid.appendChild(btn);
+    };
+
+    addJumpBtn("Intro Screen", 0);
+
+    config.stages.forEach((stage) => {
+      const pieces = Array.isArray(stage.pieces) ? stage.pieces : [];
+      if (pieces.length > 0) {
+        pieces.forEach((piece, idx) => {
+          addJumpBtn(
+            `S${stage.id}: ${piece.label || `Piece ${idx + 1}`}`,
+            stage.id,
+            idx
+          );
+        });
+        addJumpBtn(`S${stage.id}: QR Scan`, stage.id, pieces.length);
+      } else {
+        addJumpBtn(
+          `S${stage.id}: ${stage.shortLabel || stage.title}`,
+          stage.id
+        );
+      }
+    });
+
+    addJumpBtn("Final Reveal", TOTAL_STAGES + 1);
+  }
+
+  function renderAdminModalState() {
+    const unlocked = isAdminUnlocked();
+    if (el.adminLoginForm) el.adminLoginForm.hidden = unlocked;
+    if (el.adminControls) el.adminControls.hidden = !unlocked;
+    if (el.adminFeedback) {
+      el.adminFeedback.textContent = "";
+      el.adminFeedback.className = "feedback-message";
+    }
+    if (el.adminDownloadStatus) el.adminDownloadStatus.textContent = "";
+    if (unlocked) {
+      renderAdminJumpGrid();
+    } else if (el.adminPasscodeInput) {
+      el.adminPasscodeInput.value = "";
+      el.adminPasscodeInput.classList.remove("is-error");
+    }
+  }
+
+  function openAdminModal() {
+    if (!el.adminModal || !String(config.adminPasscode || "").trim()) return;
+    renderAdminModalState();
+    el.adminModal.hidden = false;
+    document.body.style.overflow = "hidden";
+    if (!isAdminUnlocked() && el.adminPasscodeInput) {
+      window.setTimeout(() => el.adminPasscodeInput.focus(), 60);
+    }
+  }
+
+  function closeAdminModal() {
+    if (!el.adminModal) return;
+    el.adminModal.hidden = true;
+    document.body.style.overflow = "";
+  }
+
+  function handleAdminLogin(event) {
+    event.preventDefault();
+    const val = el.adminPasscodeInput.value;
+    if (verifyAdminPasscode(val)) {
+      setAdminUnlocked(true);
+      renderAdminModalState();
+      return;
+    }
+    el.adminPasscodeInput.classList.add("is-error");
+    el.adminFeedback.textContent = "Incorrect passcode.";
+    el.adminFeedback.className = "feedback-message is-error";
+    el.adminInputGroup.classList.remove("is-shaking");
+    void el.adminInputGroup.offsetWidth;
+    el.adminInputGroup.classList.add("is-shaking");
+    el.adminPasscodeInput.focus();
+    el.adminPasscodeInput.select();
+  }
+
+  function downloadColouredCluesPng() {
+    const cleanWord = String(el.adminClueWord.value || "")
+      .toUpperCase()
+      .replace(/[^A-Z]/g, "");
+    const shift = ((parseInt(el.adminClueShift.value, 10) || 0) % 26 + 26) % 26;
+    const mode = el.adminClueMode.value || "red";
+
+    if (!cleanWord) {
+      el.adminDownloadStatus.textContent = "Enter a final passcode (A–Z letters) first.";
+      return;
+    }
+
+    const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const encrypted = [...cleanWord].map(
+      (ch) => ALPHABET[(ALPHABET.indexOf(ch) + shift + 26) % 26]
+    );
+
+    const mulberry32 = (seed) => {
+      let a = seed >>> 0;
+      return () => {
+        a |= 0;
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    };
+
+    const cols = 2;
+    const rows = Math.ceil(encrypted.length / cols);
+    const pad = 44;
+    const gap = 28;
+    const cardW = 540;
+    const cardH = 340;
+    const sheetW = pad * 2 + cols * cardW + (cols - 1) * gap;
+    const sheetH = pad * 2 + 54 + rows * cardH + (rows - 1) * gap;
+
+    const sheet = document.createElement("canvas");
+    sheet.width = sheetW;
+    sheet.height = sheetH;
+    const sctx = sheet.getContext("2d");
+    if (!sctx) return;
+
+    sctx.fillStyle = "#ffffff";
+    sctx.fillRect(0, 0, sheetW, sheetH);
+
+    // Subtle sheet header
+    sctx.fillStyle = "#333333";
+    sctx.font = "700 24px Inter, Arial, sans-serif";
+    sctx.textAlign = "left";
+    sctx.textBaseline = "top";
+    sctx.fillText("Stage 4 Coloured Clue Cards", pad, pad);
+    sctx.fillStyle = "#777777";
+    sctx.font = "500 16px Inter, Arial, sans-serif";
+    sctx.textAlign = "right";
+    sctx.fillText("Print in colour · cut along dashed lines", sheetW - pad, pad + 5);
+
+    const drawCard = (x, y, idx, letter, filterColor) => {
+      const rand = mulberry32(1337 + idx * 97 + shift * 13);
+      const isRedLight = filterColor === "red";
+      const noisePalette = isRedLight
+        ? ["#ff2a2a", "#ff4d5a", "#ff6b6b", "#f03e3e"]
+        : ["#00c2d1", "#00d8f0", "#22b8cf", "#15aabf"];
+      const secretColor = isRedLight ? "#009fb3" : "#d62839";
+
+      // Dashed cut border
+      sctx.save();
+      sctx.strokeStyle = "#888888";
+      sctx.lineWidth = 2.5;
+      sctx.setLineDash([10, 8]);
+      sctx.strokeRect(x, y, cardW, cardH);
+      sctx.restore();
+
+      // Card label
+      sctx.fillStyle = "#444444";
+      sctx.font = "700 15px Inter, Arial, sans-serif";
+      sctx.textAlign = "left";
+      sctx.textBaseline = "top";
+      sctx.fillText(`SPOT ${idx + 1}`, x + 18, y + 14);
+      sctx.textAlign = "right";
+      sctx.fillText(`CARD ${idx + 1} / ${encrypted.length}`, x + cardW - 18, y + 14);
+
+      // Camo box inside card
+      const bx = x + 18;
+      const by = y + 40;
+      const bw = cardW - 36;
+      const bh = cardH - 76;
+
+      sctx.save();
+      sctx.beginPath();
+      sctx.rect(bx, by, bw, bh);
+      sctx.clip();
+
+      sctx.fillStyle = "#ffffff";
+      sctx.fillRect(bx, by, bw, bh);
+
+      // Hidden letter
+      sctx.save();
+      sctx.translate(bx + bw / 2 + (rand() - 0.5) * 48, by + bh / 2 + (rand() - 0.5) * 22);
+      sctx.rotate((rand() - 0.5) * 0.14);
+      sctx.fillStyle = secretColor;
+      sctx.font = "800 148px Inter, Arial, sans-serif";
+      sctx.textAlign = "center";
+      sctx.textBaseline = "middle";
+      sctx.fillText(letter, 0, 0);
+      sctx.restore();
+
+      // Camouflage lines & decoy letters
+      for (let i = 0; i < 70; i += 1) {
+        sctx.beginPath();
+        sctx.strokeStyle = noisePalette[Math.floor(rand() * noisePalette.length)];
+        sctx.lineWidth = 2.6 + rand() * 4.2;
+        sctx.globalAlpha = 0.74 + rand() * 0.26;
+        const x1 = bx + rand() * bw;
+        const y1 = by + rand() * bh;
+        sctx.moveTo(x1, y1);
+        sctx.lineTo(x1 + (rand() - 0.5) * 230, y1 + (rand() - 0.5) * 160);
+        sctx.stroke();
+      }
+
+      sctx.textAlign = "center";
+      sctx.textBaseline = "middle";
+      for (let i = 0; i < 130; i += 1) {
+        const ch = ALPHABET[Math.floor(rand() * ALPHABET.length)];
+        sctx.save();
+        sctx.translate(bx + rand() * bw, by + rand() * bh);
+        sctx.rotate((rand() - 0.5) * 1.4);
+        sctx.fillStyle = noisePalette[Math.floor(rand() * noisePalette.length)];
+        sctx.globalAlpha = 0.78 + rand() * 0.22;
+        sctx.font = `800 ${22 + Math.floor(rand() * 34)}px Inter, Arial, sans-serif`;
+        sctx.fillText(ch, 0, 0);
+        sctx.restore();
+      }
+
+      sctx.restore();
+
+      // Neutral footer hint (doesn't spoil light color)
+      sctx.fillStyle = "#666666";
+      sctx.font = "500 13px Inter, Arial, sans-serif";
+      sctx.textAlign = "center";
+      sctx.textBaseline = "bottom";
+      sctx.fillText(
+        "Try your phone's Color Light in a dim room",
+        x + cardW / 2,
+        y + cardH - 12
+      );
+    };
+
+    encrypted.forEach((encChar, idx) => {
+      const col = idx % cols;
+      const row = Math.floor(idx / cols);
+      const x = pad + col * (cardW + gap);
+      const y = pad + 54 + row * (cardH + gap);
+      const filterColor = mode === "mix" ? (idx % 2 === 0 ? "red" : "cyan") : mode;
+      drawCard(x, y, idx, encChar, filterColor);
+    });
+
+    const filename = `stage4-clue-cards-${cleanWord.toLowerCase()}.png`;
+    const triggerDownload = (href) => {
+      const a = document.createElement("a");
+      a.href = href;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      el.adminDownloadStatus.textContent = `Downloaded ${filename} (${encrypted.join(" · ")})`;
+    };
+
+    if (typeof sheet.toBlob === "function") {
+      sheet.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        triggerDownload(url);
+        window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+      }, "image/png");
+    } else {
+      triggerDownload(sheet.toDataURL("image/png"));
+    }
+  }
+
   function resetHunt() {
     stopConfetti();
     stopTimerTicking();
@@ -1885,8 +2240,38 @@
     }
   });
 
+  if (el.adminLink) {
+    el.adminLink.addEventListener("click", openAdminModal);
+  }
+  if (el.adminLoginForm) {
+    el.adminLoginForm.addEventListener("submit", handleAdminLogin);
+  }
+  if (el.adminPasscodeInput) {
+    el.adminPasscodeInput.addEventListener("input", () => {
+      el.adminPasscodeInput.classList.remove("is-error");
+      if (el.adminFeedback.classList.contains("is-error")) {
+        el.adminFeedback.textContent = "";
+        el.adminFeedback.className = "feedback-message";
+      }
+    });
+  }
+  if (el.adminDownloadPng) {
+    el.adminDownloadPng.addEventListener("click", downloadColouredCluesPng);
+  }
+  if (el.adminLockBtn) {
+    el.adminLockBtn.addEventListener("click", () => {
+      setAdminUnlocked(false);
+      renderAdminModalState();
+      if (el.adminPasscodeInput) el.adminPasscodeInput.focus();
+    });
+  }
+  document.querySelectorAll("[data-close-admin]").forEach((node) => {
+    node.addEventListener("click", closeAdminModal);
+  });
+
   window.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
+      if (el.adminModal && !el.adminModal.hidden) closeAdminModal();
       if (el.qrScannerModal && !el.qrScannerModal.hidden) closeQrScanner();
       if (el.colorLightModal && !el.colorLightModal.hidden) closeColorLight();
       if (!el.lightboxModal.hidden) closeLightbox();
