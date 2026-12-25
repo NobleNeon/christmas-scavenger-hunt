@@ -36,7 +36,7 @@ Answers are checked **case-insensitively** with leading/trailing spaces trimmed.
 Open `config.js` and update:
 
 1. **Title & Intro Copy** — `title`, `subtitle`, `introNote`, `startButtonText`, and `footerText`.
-2. **Clues & Hints** — For each stage (`1` to `3`), edit `title`, `clue`, and the `hints` array (add 1 or more progressive hints).
+2. **Clues & Hints** — For each stage (`1` to `3`), edit `title`, `clue`, and `hints` (currently all `[]` so hints are hidden; add strings back to re-enable the **Need a Hint?** button and **Hints Used** stat).
    - **Stage 1 → Stage 2 Twist (`pieces`):** Shows **one close-up house photo** (`assets/stage1-spot-1.jpg` … `stage1-spot-4.jpg`) and **one code box** at a time. Each printed QR piece carries a step code that doubles as a **Spotify timestamp** for Stage 2 (e.g. `0040` → `0:40`). Once all pieces are found, the text input hides and he **must scan the assembled QR code** using the built-in **Scan QR Code** camera modal (or **Scan from Photo** fallback). Make the QR code encode the exact Stage 1 passcode text (e.g. `HOLLY`).
 3. **Passcodes (Base64 encoded)** — Encode your real answers so they aren't sitting in plain text in the source:
    - **Browser Console (F12):**
@@ -53,7 +53,7 @@ Open `config.js` and update:
      ```
    Paste the output into that stage's `passcodes` array (you can include multiple accepted answers if helpful).
 4. **Media Links & Embeds:**
-   - **Stage 2 (Spotify):** `spotifyEmbedUrl` and `spotifyUrl` point to your Spotify playlist. In `timestampClues`, leave `timestamp: ""` so the twist stays hidden — he has to figure out that his Stage 1 paper codes are the timestamps! (If he reveals Hint 2, the app also reminds him of the Stage 1 codes he typed in case he lost a scrap of paper; set `showSavedCodesOnHint: null` to turn that off.) Set `pickLetter` to `1` (first letter), `2` (second), `-1` (last), or `null` to skip letter extraction.
+   - **Stage 2 (Spotify):** `spotifyEmbedUrl` and `spotifyUrl` point to your Spotify playlist. In `timestampClues`, leave `timestamp: ""` so the twist stays hidden — he has to figure out that his Stage 1 paper codes are the timestamps! Set `pickLetter` to `1` (first letter), `2` (second), `-1` (last), or `null` to skip letter extraction.
    - **Stage 3 (Final Clue):** Displays `assets/final-clue.jpg` uncropped and tappable to zoom (with no built-in filter button so he has to turn on a red color filter himself). Update `imagePath` or `passcodes` in `config.js` to swap it anytime.
 5. **Final Gift Reveal:** Edit `finalReveal.locationTitle`, `finalReveal.locationDetails`, and optionally drop a photo at `assets/final-gift.jpg` (or set `imagePath: ""` to hide it).
 

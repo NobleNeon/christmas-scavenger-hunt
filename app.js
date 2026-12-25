@@ -1490,6 +1490,16 @@
         ? state.completedTime - state.startTime
         : 0;
     el.finalTime.textContent = formatDuration(totalMs);
+    const hasAnyHints = config.stages.some(
+      (s) =>
+        (Array.isArray(s.hints) && s.hints.length > 0) ||
+        (Array.isArray(s.pieces) &&
+          s.pieces.some((p) => Array.isArray(p.hints) && p.hints.length > 0))
+    );
+    const hintsTile = el.finalHints.closest(".stat-tile");
+    const statsRow = el.finalHints.closest(".stats-row");
+    if (hintsTile) hintsTile.hidden = !hasAnyHints;
+    if (statsRow) statsRow.classList.toggle("stats-row--single", !hasAnyHints);
     el.finalHints.textContent = String(getTotalHintsUsed());
 
     if (reveal.imagePath) {

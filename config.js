@@ -76,10 +76,7 @@ const HUNT_CONFIG = {
           inputPlaceholder: "Enter code",
           // "0040" (also accepts "0:40" / "00:40") — F.U.N. Song (SpongeBob SquarePants) -> N
           passcodes: ["MDA0MA==", "MDo0MA==", "MDA6NDA="],
-          hints: [
-            "Tap the photo to zoom in and look closely at the textures, edges, or colors.",
-            "Replace this hint in config.js with a quick nudge for Piece 1's room."
-          ]
+          hints: []
         },
         {
           id: 2,
@@ -91,10 +88,7 @@ const HUNT_CONFIG = {
           inputPlaceholder: "Enter code",
           // "0140" (also accepts "1:40" / "01:40") — HOT TO GO! (Chappell Roan) -> O
           passcodes: ["MDE0MA==", "MTo0MA==", "MDE6NDA="],
-          hints: [
-            "Tap the photo to zoom in and check the lighting or background angles.",
-            "Replace this hint in config.js with a quick nudge for Piece 2's room."
-          ]
+          hints: []
         },
         {
           id: 3,
@@ -106,10 +100,7 @@ const HUNT_CONFIG = {
           inputPlaceholder: "Enter code",
           // "0028" (also accepts "0:28" / "00:28") — Mercury (chandol) -> E
           passcodes: ["MDAyOA==", "MDoyOA==", "MDA6Mjg="],
-          hints: [
-            "Think about everyday spots you walk past without really looking closely.",
-            "Replace this hint in config.js with a quick nudge for Piece 3's room."
-          ]
+          hints: []
         },
         {
           id: 4,
@@ -121,18 +112,13 @@ const HUNT_CONFIG = {
           inputPlaceholder: "Enter code",
           // "0109" (also accepts "1:09" / "01:09") — Affection (BoyWithUke) -> L
           passcodes: ["MDEwOQ==", "MTowOQ==", "MDE6MDk="],
-          hints: [
-            "Replace this hint in config.js with a quick nudge for Piece 4's room."
-          ]
+          hints: []
         }
       ],
       // Base64-encoded accepted answers for the assembled QR code (case-insensitive, trimmed)
       // Demo: "HOLLY"
       passcodes: ["SE9MTFk="],
-      hints: [
-        "Lay the pieces on a light, flat surface with no glare so your camera reads the QR code cleanly.",
-        "If your camera won't scan right away, step back slightly and line up the three corner squares."
-      ]
+      hints: []
     },
     {
       id: 2,
@@ -181,15 +167,11 @@ const HUNT_CONFIG = {
           pickLetter: 1
         }
       ],
-      // Optional: which hint # (1-indexed) should also remind him of the Stage 1
-      // codes he entered, in case he misplaced a paper piece. Set null to disable.
-      showSavedCodesOnHint: 2,
+      // Disabled since in-app hints are turned off (set to a hint number to re-enable).
+      showSavedCodesOnHint: null,
       // "NOEL"
       passcodes: ["Tk9FTA=="],
-      hints: [
-        "Look closely at those 4-digit codes printed on your Stage 1 paper pieces. Try splitting them in the middle with a colon — what uses minutes and seconds?",
-        "Those Stage 1 codes are timestamps (MM:SS) for Tracks 1–4 in order. Scrub to each time in the Spotify app and listen for the letter sung right there."
-      ]
+      hints: []
     },
     {
       id: 3,
@@ -205,10 +187,7 @@ const HUNT_CONFIG = {
       // "peanut butter" -> cGVhbnV0IGJ1dHRlcg==
       // "peanutbutter"  -> cGVhbnV0YnV0dGVy
       passcodes: ["cGVhbnV0IGJ1dHRlcg==", "cGVhbnV0YnV0dGVy"],
-      hints: [
-        "Don't just squint at the image — try filtering out the cyan and green noise.",
-        "Turn on a red color filter (for example, your phone's Accessibility → Color Filters, or hold a red tint over the screen) to read the two hidden words."
-      ]
+      hints: []
     }
   ],
 
