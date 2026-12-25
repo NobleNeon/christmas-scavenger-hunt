@@ -1839,6 +1839,183 @@ body {
   border: 1px solid rgba(0, 0, 0, 0.25);
 }
 
+/* ==========================================================================
+   In-Browser QR Code Scanner Modal (Stage 1)
+   ========================================================================== */
+.btn--scan {
+  width: 100%;
+  min-height: 48px;
+  background: rgba(46, 111, 64, 0.16);
+  border-color: rgba(62, 143, 84, 0.48);
+  color: #79d191;
+}
+
+.btn--scan:hover {
+  background: rgba(46, 111, 64, 0.26);
+  border-color: rgba(62, 143, 84, 0.72);
+  color: #a1e5b3;
+}
+
+.modal__content--scanner {
+  max-width: 400px;
+  padding: 18px 16px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.scanner-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.scanner-title {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+}
+
+.qr-viewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: #080a0d;
+  border: 1px solid var(--border-strong);
+}
+
+.qr-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.qr-canvas-hidden {
+  display: none;
+}
+
+.qr-reticle {
+  position: absolute;
+  inset: 14%;
+  pointer-events: none;
+  box-shadow: 0 0 0 999px rgba(8, 10, 12, 0.42);
+  border-radius: 12px;
+}
+
+.qr-corner {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border-color: var(--accent-gold);
+  border-style: solid;
+  border-width: 0;
+  transition: border-color var(--transition-fast);
+}
+
+.qr-corner--tl {
+  top: -1px;
+  left: -1px;
+  border-top-width: 3px;
+  border-left-width: 3px;
+  border-top-left-radius: 10px;
+}
+
+.qr-corner--tr {
+  top: -1px;
+  right: -1px;
+  border-top-width: 3px;
+  border-right-width: 3px;
+  border-top-right-radius: 10px;
+}
+
+.qr-corner--bl {
+  bottom: -1px;
+  left: -1px;
+  border-bottom-width: 3px;
+  border-left-width: 3px;
+  border-bottom-left-radius: 10px;
+}
+
+.qr-corner--br {
+  bottom: -1px;
+  right: -1px;
+  border-bottom-width: 3px;
+  border-right-width: 3px;
+  border-bottom-right-radius: 10px;
+}
+
+.qr-viewport.is-success .qr-corner {
+  border-color: #6bc282;
+}
+
+.qr-viewport.is-error .qr-corner {
+  border-color: var(--accent-red);
+}
+
+.qr-scanline {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 10%;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);
+  opacity: 0.9;
+  animation: qrScanSweep 2.2s ease-in-out infinite;
+}
+
+.qr-viewport.is-paused .qr-scanline,
+.qr-viewport.is-success .qr-scanline {
+  opacity: 0;
+  animation: none;
+}
+
+@keyframes qrScanSweep {
+  0%,
+  100% {
+    top: 10%;
+  }
+  50% {
+    top: 88%;
+  }
+}
+
+.qr-status {
+  margin: 0;
+  text-align: center;
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  min-height: 1.4em;
+}
+
+.qr-status.is-success {
+  color: #6bc282;
+  font-weight: 600;
+}
+
+.qr-status.is-error {
+  color: #f07b82;
+}
+
+.scanner-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.scanner-upload-btn {
+  text-align: center;
+  cursor: pointer;
+}
+
 /* Narrow phone tweaks */
 @media (max-width: 420px) {
   .input-group {

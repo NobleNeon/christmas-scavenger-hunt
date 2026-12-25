@@ -322,6 +322,75 @@
       </div>
     </div>
 
+    <!-- In-browser Camera QR Scanner Modal (Stage 1) -->
+    <div
+      id="qr-scanner-modal"
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="qr-scanner-title"
+      hidden
+    >
+      <div class="modal__backdrop" data-close-qr-scanner></div>
+      <div class="modal__content modal__content--scanner">
+        <div class="scanner-header">
+          <h2 id="qr-scanner-title" class="scanner-title">Scan QR Code</h2>
+          <button
+            id="qr-scanner-close"
+            type="button"
+            class="icon-button"
+            aria-label="Close QR scanner"
+            data-close-qr-scanner
+          >
+            &times;
+          </button>
+        </div>
+
+        <div id="qr-viewport" class="qr-viewport">
+          <video
+            id="qr-video"
+            class="qr-video"
+            playsinline
+            muted
+            autoplay
+          ></video>
+          <canvas id="qr-canvas" class="qr-canvas-hidden" aria-hidden="true"></canvas>
+          <div class="qr-reticle" aria-hidden="true">
+            <span class="qr-corner qr-corner--tl"></span>
+            <span class="qr-corner qr-corner--tr"></span>
+            <span class="qr-corner qr-corner--bl"></span>
+            <span class="qr-corner qr-corner--br"></span>
+            <span class="qr-scanline"></span>
+          </div>
+        </div>
+
+        <p id="qr-status" class="qr-status" role="status" aria-live="polite">
+          Starting camera…
+        </p>
+
+        <div class="scanner-actions">
+          <label for="qr-file-input" class="btn btn--secondary btn--small scanner-upload-btn">
+            Scan from Photo
+          </label>
+          <input
+            id="qr-file-input"
+            type="file"
+            accept="image/*"
+            capture="environment"
+            hidden
+          />
+          <button
+            type="button"
+            class="btn btn--ghost btn--small"
+            data-close-qr-scanner
+          >
+            Enter Manually
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
     <script src="config.js"></script>
     <script src="app.js"></script>
   </body>

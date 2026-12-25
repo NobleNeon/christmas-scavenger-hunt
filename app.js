@@ -79,6 +79,13 @@
     colorLightLabel: document.getElementById("color-light-label"),
     colorLightClose: document.getElementById("color-light-close"),
 
+    qrScannerModal: document.getElementById("qr-scanner-modal"),
+    qrViewport: document.getElementById("qr-viewport"),
+    qrVideo: document.getElementById("qr-video"),
+    qrCanvas: document.getElementById("qr-canvas"),
+    qrStatus: document.getElementById("qr-status"),
+    qrFileInput: document.getElementById("qr-file-input"),
+
     confettiCanvas: document.getElementById("confetti-canvas")
   };
 
@@ -87,6 +94,12 @@
   let wrongAttemptIndex = 0;
   let isTransitioning = false;
   let confettiAnimationId = null;
+  let qrStream = null;
+  let qrScanRafId = null;
+  let qrScanActive = false;
+  let qrBusyDecoding = false;
+  let qrLastMissAt = 0;
+  let qrDetector = null;
 
   // ---------------------------------------------------------------------------
   // State Persistence
@@ -459,10 +472,22 @@
           const text = createEl(
             "p",
             "qr-visual__text",
-            "Assemble all pieces on a flat surface and scan the QR code with your camera to get the Stage 1 passcode."
+            "Assemble all pieces on a flat surface, then tap below to scan the QR code right here with your camera."
           );
           box.append(iconWrap, text);
           el.stageMedia.appendChild(box);
+
+          const scanBtn = createEl("button", "btn btn--scan");
+          scanBtn.type = "button";
+          scanBtn.innerHTML = `
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+            <span>Scan QR Code</span>
+          `;
+          scanBtn.addEventListener("click", openQrScanner);
+          el.stageMedia.appendChild(scanBtn);
         }
         return;
       }
@@ -480,10 +505,22 @@
       const text = createEl(
         "p",
         "qr-visual__text",
-        "Once the pieces fit together, point your phone camera at the QR code to get your passcode."
+        "Once the pieces fit together, tap below to scan the QR code with your camera."
       );
       box.append(iconWrap, text);
       el.stageMedia.appendChild(box);
+
+      const scanBtn = createEl("button", "btn btn--scan");
+      scanBtn.type = "button";
+      scanBtn.innerHTML = `
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+          <circle cx="12" cy="13" r="4"></circle>
+        </svg>
+        <span>Scan QR Code</span>
+      `;
+      scanBtn.addEventListener("click", openQrScanner);
+      el.stageMedia.appendChild(scanBtn);
       return;
     }
 
@@ -1435,6 +1472,250 @@
     document.body.style.overflow = "";
   }
 
+  // ---------------------------------------------------------------------------
+  // In-Browser Camera QR Scanner (Stage 1)
+  // ---------------------------------------------------------------------------
+  function setQrStatus(message, tone = "") {
+    if (!el.qrStatus) return;
+    el.qrStatus.textContent = message;
+    el.qrStatus.className = tone ? `qr-status is-${tone}` : "qr-status";
+  }
+
+  function stopQrCamera() {
+    qrScanActive = false;
+    qrBusyDecoding = false;
+    if (qrScanRafId !== null) {
+      cancelAnimationFrame(qrScanRafId);
+      qrScanRafId = null;
+    }
+    if (qrStream) {
+      qrStream.getTracks().forEach((track) => track.stop());
+      qrStream = null;
+    }
+    if (el.qrVideo) {
+      el.qrVideo.srcObject = null;
+    }
+  }
+
+  function closeQrScanner() {
+    stopQrCamera();
+    if (!el.qrScannerModal) return;
+    el.qrScannerModal.hidden = true;
+    el.qrViewport.classList.remove("is-success", "is-error", "is-paused");
+    document.body.style.overflow = "";
+  }
+
+  function getQrDetector() {
+    if (qrDetector !== null) return qrDetector;
+    if (typeof window.BarcodeDetector === "function") {
+      try {
+        qrDetector = new window.BarcodeDetector({ formats: ["qr_code"] });
+      } catch {
+        qrDetector = false;
+      }
+    } else {
+      qrDetector = false;
+    }
+    return qrDetector;
+  }
+
+  async function decodeQrFromCanvas(canvas, ctx) {
+    const detector = getQrDetector();
+    if (detector) {
+      try {
+        const codes = await detector.detect(canvas);
+        if (codes && codes.length > 0 && codes[0].rawValue) {
+          return String(codes[0].rawValue);
+        }
+      } catch {
+        // Fall through to jsQR
+      }
+    }
+
+    if (typeof window.jsQR === "function") {
+      try {
+        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const result = window.jsQR(imgData.data, imgData.width, imgData.height, {
+          inversionAttempts: "attemptBoth"
+        });
+        if (result && result.data) return String(result.data);
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }
+
+  function handleQrDecoded(rawText) {
+    const trimmed = String(rawText || "").trim();
+    if (!trimmed) return false;
+
+    const stage = config.stages[state.currentStage - 1];
+    if (!stage) return false;
+
+    if (isPasscodeValid(stage, trimmed)) {
+      stopQrCamera();
+      el.qrViewport.classList.remove("is-error", "is-paused");
+      el.qrViewport.classList.add("is-success");
+      setQrStatus("QR code matched! Unlocking…", "success");
+
+      window.setTimeout(() => {
+        closeQrScanner();
+        el.passcodeInput.value = trimmed;
+        if (typeof el.passcodeForm.requestSubmit === "function") {
+          el.passcodeForm.requestSubmit();
+        } else {
+          el.passcodeForm.dispatchEvent(
+            new Event("submit", { bubbles: true, cancelable: true })
+          );
+        }
+      }, 480);
+      return true;
+    }
+
+    const now = Date.now();
+    if (now - qrLastMissAt > 1800) {
+      qrLastMissAt = now;
+      const preview = trimmed.length > 24 ? `${trimmed.slice(0, 24)}…` : trimmed;
+      el.qrViewport.classList.remove("is-success");
+      el.qrViewport.classList.add("is-error");
+      setQrStatus(`Scanned "${preview}" — not the right passcode.`, "error");
+      window.setTimeout(() => {
+        if (qrScanActive) {
+          el.qrViewport.classList.remove("is-error");
+        }
+      }, 1200);
+    }
+    return false;
+  }
+
+  async function scanQrFrame() {
+    if (!qrScanActive) return;
+
+    const video = el.qrVideo;
+    const canvas = el.qrCanvas;
+    if (
+      !qrBusyDecoding &&
+      video &&
+      canvas &&
+      video.readyState >= video.HAVE_ENOUGH_DATA &&
+      video.videoWidth > 0 &&
+      video.videoHeight > 0
+    ) {
+      qrBusyDecoding = true;
+      const maxDim = 640;
+      const scale = Math.min(1, maxDim / Math.max(video.videoWidth, video.videoHeight));
+      canvas.width = Math.round(video.videoWidth * scale);
+      canvas.height = Math.round(video.videoHeight * scale);
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      if (ctx) {
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const decoded = await decodeQrFromCanvas(canvas, ctx);
+        if (decoded && qrScanActive) {
+          handleQrDecoded(decoded);
+        }
+      }
+      qrBusyDecoding = false;
+    }
+
+    if (qrScanActive) {
+      qrScanRafId = requestAnimationFrame(scanQrFrame);
+    }
+  }
+
+  async function openQrScanner() {
+    if (!el.qrScannerModal) return;
+
+    el.qrScannerModal.hidden = false;
+    el.qrViewport.classList.remove("is-success", "is-error", "is-paused");
+    document.body.style.overflow = "hidden";
+    qrLastMissAt = 0;
+
+    if (!getQrDetector() && typeof window.jsQR !== "function") {
+      el.qrViewport.classList.add("is-paused");
+      setQrStatus(
+        "QR decoder couldn't load (offline). Enter the passcode manually.",
+        "error"
+      );
+      return;
+    }
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      el.qrViewport.classList.add("is-paused");
+      setQrStatus(
+        "Live camera isn't available here — tap Scan from Photo or enter manually.",
+        "error"
+      );
+      return;
+    }
+
+    setQrStatus("Starting camera…");
+    try {
+      qrStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" } },
+        audio: false
+      });
+      // Guard in case user closed modal while permission dialog was open
+      if (el.qrScannerModal.hidden) {
+        stopQrCamera();
+        return;
+      }
+      el.qrVideo.srcObject = qrStream;
+      await el.qrVideo.play();
+      qrScanActive = true;
+      setQrStatus("Line up the assembled QR code inside the frame.");
+      qrScanRafId = requestAnimationFrame(scanQrFrame);
+    } catch {
+      stopQrCamera();
+      el.qrViewport.classList.add("is-paused");
+      setQrStatus(
+        "Camera access was blocked. Allow camera access, tap Scan from Photo, or enter manually.",
+        "error"
+      );
+    }
+  }
+
+  async function handleQrFileUpload(event) {
+    const file = event.target.files && event.target.files[0];
+    event.target.value = "";
+    if (!file) return;
+
+    setQrStatus("Reading photo…");
+    const objectUrl = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = reject;
+        img.src = objectUrl;
+      });
+
+      const canvas = el.qrCanvas;
+      const maxDim = 1200;
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      if (!ctx) throw new Error("Canvas unavailable");
+
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const decoded = await decodeQrFromCanvas(canvas, ctx);
+      if (decoded) {
+        handleQrDecoded(decoded);
+      } else {
+        el.qrViewport.classList.add("is-error");
+        setQrStatus(
+          "No QR code found in that photo. Try brighter light and a flat angle.",
+          "error"
+        );
+      }
+    } catch {
+      setQrStatus("Couldn't read that image. Please try again.", "error");
+    } finally {
+      URL.revokeObjectURL(objectUrl);
+    }
+  }
+
   function resetHunt() {
     stopConfetti();
     stopTimerTicking();
@@ -1590,8 +1871,23 @@
     });
   });
 
+  document.querySelectorAll("[data-close-qr-scanner]").forEach((node) => {
+    node.addEventListener("click", closeQrScanner);
+  });
+
+  if (el.qrFileInput) {
+    el.qrFileInput.addEventListener("change", handleQrFileUpload);
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && qrStream) {
+      closeQrScanner();
+    }
+  });
+
   window.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
+      if (el.qrScannerModal && !el.qrScannerModal.hidden) closeQrScanner();
       if (el.colorLightModal && !el.colorLightModal.hidden) closeColorLight();
       if (!el.lightboxModal.hidden) closeLightbox();
       if (!el.resetModal.hidden) closeResetModal();

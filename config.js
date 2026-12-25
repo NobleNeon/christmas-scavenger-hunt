@@ -54,7 +54,7 @@ const HUNT_CONFIG = {
       type: "qr",
       title: "QR Code Jigsaw",
       shortLabel: "QR Puzzle",
-      clue: "All pieces found! Put the QR code puzzle together on a flat surface, scan it with your phone camera, and enter the passcode below to unlock Stage 2.",
+      clue: "All pieces found! Put the QR code puzzle together on a flat surface, then scan it right here with your camera (or type the passcode manually) to unlock Stage 2.",
       inputLabel: "Passcode from the QR code",
       inputPlaceholder: "Enter QR passcode",
       // Optional clue chain: each printed piece has a step code that unlocks the next clue.
