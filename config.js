@@ -20,8 +20,8 @@
  * Passcodes currently set below:
  *   Stage 1 Piece 1: "0:40"   -> MDo0MA== (also "00:40" -> MDA6NDA=) — F.U.N. Song (N)
  *   Stage 1 Piece 2: "1:40"   -> MTo0MA== (also "01:40" -> MDE6NDA=) — HOT TO GO! (O)
- *   Stage 1 Piece 3: "1:09"   -> MTowOQ== (also "01:09" -> MDE6MDk=) — Affection (E/L)
- *   Stage 1 Piece 4: "0:28"   -> MDoyOA== (also "00:28" -> MDA6Mjg=) — Mercury (L/E)
+ *   Stage 1 Piece 3: "0:28"   -> MDoyOA== (also "00:28" -> MDA6Mjg=) — Mercury (E)
+ *   Stage 1 Piece 4: "1:09"   -> MTowOQ== (also "01:09" -> MDE6MDk=) — Affection (L)
  *   Stage 1 Final:   "HOLLY"  -> SE9MTFk= (demo)
  *   Stage 2:         "NOEL"   -> Tk9FTA==
  *   Stage 3:         "PINE"   -> UElORQ== (demo)
@@ -105,8 +105,8 @@ const HUNT_CONFIG = {
           imageAlt: "Close-up photo clue for Piece 3",
           inputLabel: "Code from Piece 3",
           inputPlaceholder: "Enter code",
-          // "1:09" or "01:09" — Affection (BoyWithUke) -> E/L
-          passcodes: ["MTowOQ==", "MDE6MDk="],
+          // "0:28" or "00:28" — Mercury (chandol) -> E
+          passcodes: ["MDoyOA==", "MDA6Mjg="],
           hints: [
             "Think about everyday spots you walk past without really looking closely.",
             "Replace this hint in config.js with a quick nudge for Piece 3's room."
@@ -120,8 +120,8 @@ const HUNT_CONFIG = {
           imageAlt: "Close-up photo clue for Piece 4",
           inputLabel: "Code from Piece 4",
           inputPlaceholder: "Enter code",
-          // "0:28" or "00:28" — Mercury (chandol) -> L/E
-          passcodes: ["MDoyOA==", "MDA6Mjg="],
+          // "1:09" or "01:09" — Affection (BoyWithUke) -> L
+          passcodes: ["MTowOQ==", "MDE6MDk="],
           hints: [
             "Replace this hint in config.js with a quick nudge for Piece 4's room."
           ]
